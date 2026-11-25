@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-import static ilusha.MyFilter.DEFAULT_LIMIT_RANGE;
 import static ilusha.MyFilter.readRange;
 
 public class Test {
@@ -89,9 +88,7 @@ public class Test {
 
         String typeOfFilterText = "What do u want to filter?\n0 -> Echipament Sportiv\t1 -> Role\t2 -> PatineGheata";
         String numberOfFiltersText = "What do u want to filter?\n1 -> price\t2 -> weight in kg\t 3 -> both\n\n";
-        // Trebu de scos
         String skipText = " (Press enter to skip) -> ";
-        //
         String priceESFilterText = "Enter a price range" + skipText + "[Example: 0-130] ";
 
         Scanner sc = new Scanner(System.in);
@@ -102,60 +99,27 @@ public class Test {
 
         switch (typeOfFilter) {
             case 0 -> {
-                System.out.println(numberOfFiltersText);
                 int numberOfFilters = sc.nextInt();
                 sc.nextLine();
 
-                switch (numberOfFilters) {
-                    case 1 -> {
-                        System.out.println(priceESFilterText);
-                        Double[] filterPriceLimit = readRange(sc);
-                        MyFilter.filterEchipamentSportiv(esList, filterPriceLimit, DEFAULT_LIMIT_RANGE);
-                    }
-                    case 2 -> {
-                        System.out.println("Enter weight range in kg" + skipText + "[Example: 2-3]");
-                        Double[] filterWeightLimit = readRange(sc);
-                        MyFilter.filterEchipamentSportiv(esList, DEFAULT_LIMIT_RANGE, filterWeightLimit);
-                    }
-                    case 3 -> {
-                        System.out.println(priceESFilterText);
-                        Double[] filterPriceLimit = readRange(sc);
+                System.out.println(priceESFilterText);
+                Double[] filterPriceLimit = readRange(sc);
 
-                        System.out.println("Enter weight range in kg" + skipText + "[Example: 2-3]");
-                        Double[] filterWeightLimit = readRange(sc);
+                System.out.println("Enter weight range in kg" + skipText + "[Example: 2-3]");
+                Double[] filterWeightLimit = readRange(sc);
 
-                        MyFilter.filterEchipamentSportiv(esList, filterPriceLimit, filterWeightLimit);
-                    }
-                    default -> System.out.println("Invalid filter option.");
-                }
+                MyFilter.filterEchipamentSportiv(esList, filterPriceLimit, filterWeightLimit);
             }
             case 1 -> {
-                System.out.println("What do u want to filter?\n1 -> boot size\t2 -> number of wheels\t 3 -> both\n\n");
                 int numberOfFilters = sc.nextInt();
                 sc.nextLine();
 
-                switch (numberOfFilters) {
-                    case 1 -> {
-                        System.out.println("Enter a boot size range-> ");
-                        Double[] bootSizeRange = readRange(sc);
-                        MyFilter.filterRole(roleList, bootSizeRange, null);
-                    }
-                    case 2 -> {
-                        System.out.println("Enter number of wheels -> ");
-                        int wheelsPerSkate = sc.nextInt();
-                        MyFilter.filterRole(roleList, null, wheelsPerSkate);
-                    }
-                    case 3 -> {
-                        System.out.println("Enter a boot size range-> ");
-                        Double[] bootSizeRange = readRange(sc);
-                        MyFilter.filterRole(roleList, bootSizeRange, null);
+                System.out.println("Enter a boot size range-> ");
+                Double[] bootSizeRange = readRange(sc);
 
-                        System.out.println("Enter number of wheels -> ");
-                        int wheelsPerSkate = sc.nextInt();
-                        MyFilter.filterRole(roleList, bootSizeRange, wheelsPerSkate);
-                    }
-                    default -> System.out.println("Invalid filter option.");
-                }
+                System.out.println("Enter number of wheels -> ");
+                int wheelsPerSkate = sc.nextInt();
+                MyFilter.filterRole(roleList, bootSizeRange, wheelsPerSkate);
             }
             case 2 -> {
                 System.out.println("Insulated? (true/false)" + skipText);

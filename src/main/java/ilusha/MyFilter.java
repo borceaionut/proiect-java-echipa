@@ -14,7 +14,7 @@ public class MyFilter {
         String input = sc.nextLine().trim();
 
         if (input.isBlank()) {
-            return null;
+            return DEFAULT_LIMIT_RANGE;
         }
 
         String[] intervals = input.split("-");
@@ -28,7 +28,14 @@ public class MyFilter {
 
     // Filter Echipament Sportiv
     static void filterEchipamentSportiv(ArrayList<EchipamentSportiv> equipmentList, Double[] priceLimit, Double[] weightLimit) {
+        if (priceLimit == null && weightLimit == null) {
+            equipmentList.forEach(System.out::println);
+            return;
+        }
+
         for (EchipamentSportiv equipment : equipmentList) {
+            // If both are null, just print him a full list, don't waste power on calculating booleans
+
             boolean priceMatches = equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[0])) >= 0
                     && equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[1])) <= 0;
 
@@ -61,9 +68,10 @@ public class MyFilter {
     // Filter Role
     static void filterRole(ArrayList<Role> roleList, Double[] bootSizeLimit, Integer wheelsPerSkate) {
         for (Role role : roleList) {
-            boolean bootSizeMatches = role.getBootSize() >= bootSizeLimit[0]
-                    && role.getBootSize() <= bootSizeLimit[1];
-
+            boolean bootSizeMatches = true;
+            if (bootSizeLimit != null) {
+                bootSizeMatches = role.getBootSize() >= bootSizeLimit[0] && role.getBootSize() <= bootSizeLimit[1];
+            }
             boolean wheelsPerSkateMatches = wheelsPerSkate == null || role.getWheelsPerSkate() == wheelsPerSkate;
 
             if (bootSizeMatches && wheelsPerSkateMatches) {
