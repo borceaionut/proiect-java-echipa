@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 
 public class Role extends EchipamentSportiv {
 
+    public final static String CLASS_NAME = "Role";
+
     private double bootSize;
     private int wheelsPerSkate;
     private double wheelDiameterMm;

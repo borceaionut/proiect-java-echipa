@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 
 public class PatineGheata extends EchipamentSportiv {
 
+    public final static String CLASS_NAME = "PatineGheata";
+
     private double bootSizeEu;
     private String skateType;
     private String bladeMaterial;
