@@ -1,3 +1,5 @@
+package TestareXeno;
+
 import jocuri_curte.Minge;
 import model.EchipamentSportiv;
 import tenis_badminton.Racheta;
