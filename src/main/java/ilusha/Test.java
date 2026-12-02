@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+import static ilusha.MyFilter.DEFAULT_LIMIT_RANGE;
 import static ilusha.MyFilter.readRange;
 
 public class Test {
@@ -84,10 +85,11 @@ public class Test {
         displayCollection(patineGheataList);
         // TASK 3
 
-        //TASK 4
+        //TASK 4 [ I have to finish the skip the filter handler,
+        // then start to implement UI in my business logic.
+        // Create a separate class, not without the main method ]
 
         String typeOfFilterText = "What do u want to filter?\n0 -> Echipament Sportiv\t1 -> Role\t2 -> PatineGheata";
-        String numberOfFiltersText = "What do u want to filter?\n1 -> price\t2 -> weight in kg\t 3 -> both\n\n";
         String skipText = " (Press enter to skip) -> ";
         String priceESFilterText = "Enter a price range" + skipText + "[Example: 0-130] ";
 
@@ -99,9 +101,6 @@ public class Test {
 
         switch (typeOfFilter) {
             case 0 -> {
-                int numberOfFilters = sc.nextInt();
-                sc.nextLine();
-
                 System.out.println(priceESFilterText);
                 Double[] filterPriceLimit = readRange(sc);
 
@@ -111,14 +110,12 @@ public class Test {
                 MyFilter.filterEchipamentSportiv(esList, filterPriceLimit, filterWeightLimit);
             }
             case 1 -> {
-                int numberOfFilters = sc.nextInt();
-                sc.nextLine();
-
                 System.out.println("Enter a boot size range-> ");
                 Double[] bootSizeRange = readRange(sc);
 
                 System.out.println("Enter number of wheels -> ");
-                int wheelsPerSkate = sc.nextInt();
+                String input = sc.nextLine();
+                Integer wheelsPerSkate = input.isBlank() ? null : Integer.parseInt(input);
                 MyFilter.filterRole(roleList, bootSizeRange, wheelsPerSkate);
             }
             case 2 -> {
@@ -127,10 +124,12 @@ public class Test {
                 Boolean patineFilterInsulated = input.isBlank() ? null : Boolean.parseBoolean(input);
 
                 System.out.println("Enter skate type" + skipText + "[Example: Hockey]");
-                String patineFilterSkateType = sc.nextLine();
+                input = sc.nextLine();
+                String patineFilterSkateType = input.isBlank() ? null : input;
 
                 System.out.println("Enter blade material" + skipText + "[Example: Carbon steel]");
-                String patineFilterBladeMaterial = sc.nextLine();
+                input = sc.nextLine();
+                String patineFilterBladeMaterial = input.isBlank() ? null : input;
 
                 MyFilter.filterPatineGheata(patineGheataList, patineFilterInsulated, patineFilterSkateType, patineFilterBladeMaterial);
             }

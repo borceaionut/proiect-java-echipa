@@ -34,13 +34,16 @@ public class MyFilter {
         }
 
         for (EchipamentSportiv equipment : equipmentList) {
-            // If both are null, just print him a full list, don't waste power on calculating booleans
+            boolean priceMatches = true;
+            boolean weightMatches = true;
 
-            boolean priceMatches = equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[0])) >= 0
-                    && equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[1])) <= 0;
-
-            boolean weightMatches = equipment.getWeightKg() >= weightLimit[0]
-                    && equipment.getWeightKg() <= weightLimit[1];
+            if (priceLimit != null) {
+                priceMatches = equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[0])) >= 0
+                        && equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[1])) <= 0;
+            }
+            if (weightLimit != null) {
+                weightMatches = equipment.getWeightKg() >= weightLimit[0] && equipment.getWeightKg() <= weightLimit[1];
+            }
 
             if (priceMatches && weightMatches) {
                 System.out.println(equipment);
