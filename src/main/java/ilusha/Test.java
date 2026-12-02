@@ -165,7 +165,10 @@ public class Test {
                 System.out.println("Enter skate type" + skipText + "[Example: Hockey]");
                 String patineFilterSkateType = sc.nextLine();
 
-                MyFilter.filterPatineGheata(patineGheataList, patineFilterInsulated, patineFilterSkateType);
+                System.out.println("Enter blade material" + skipText + "[Example: Carbon steel]");
+                String patineFilterBladeMaterial = sc.nextLine();
+
+                MyFilter.filterPatineGheata(patineGheataList, patineFilterInsulated, patineFilterSkateType, patineFilterBladeMaterial);
             }
             default -> System.out.println("Invalid equipment option.");
         }
