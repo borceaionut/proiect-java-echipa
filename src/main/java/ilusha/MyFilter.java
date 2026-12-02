@@ -42,15 +42,16 @@ public class MyFilter {
     }
 
     // Filter Patine Gheata
-    static void filterPatineGheata(ArrayList<PatineGheata> patineGheataList, Boolean insulated, String skateType) {
+    static void filterPatineGheata(ArrayList<PatineGheata> patineGheataList, Boolean insulated, String skateType, String bladeMaterial) {
         for (PatineGheata patineGheata : patineGheataList) {
 
+            boolean bladeMaterialMatches = bladeMaterial == null || bladeMaterial.equalsIgnoreCase(patineGheata.getBladeMaterial());
             boolean insulatedMatches = insulated == null || patineGheata.isInsulated() == insulated;
             boolean skateTypeMatches = skateType.isBlank()
                     || (patineGheata.getSkateType() != null
                     && patineGheata.getSkateType().equalsIgnoreCase(skateType.trim()));
 
-            if (insulatedMatches && skateTypeMatches) {
+            if (insulatedMatches && skateTypeMatches && bladeMaterialMatches) {
                 System.out.println(patineGheata);
             }
         }
