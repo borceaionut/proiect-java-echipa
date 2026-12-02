@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-import static ilusha.MyFilter.DEFAULT_LIMIT_RANGE;
 import static ilusha.MyFilter.readRange;
 
 public class Test {
@@ -27,44 +26,11 @@ public class Test {
     }
 
     public static void main(String[] args) throws IOException {
-        //TASK2
-        // EchipamentSportiv
-        EchipamentSportiv equipmentNoArgs = new EchipamentSportiv();
-        EchipamentSportiv equipmentAllArgs = new EchipamentSportiv(
-                "Helmet", "SafeRide", new BigDecimal("129.99"), 0.6, 12
-        );
-        EchipamentSportiv equipmentCopy = new EchipamentSportiv(equipmentAllArgs);
-
-        // Role
-        Role roleNoArgs = new Role();
-        Role roleAllArgs = new Role(
-                "Inline Skates", "RollerPro", new BigDecimal("499.99"), 3.2, 8,
-                42.0, 4, 80.0, "ABEC-7", true
-        );
-        Role roleCopy = new Role(roleAllArgs);
-
-        // PatineGheata: no-argument, all-arguments, and copy constructors
-        PatineGheata iceSkatesNoArgs = new PatineGheata();
-        PatineGheata iceSkatesAllArgs = new PatineGheata(
-                "Ice Skates", "IcePro", new BigDecimal("359.50"), 2.1, 10,
-                39.0, "Hockey", "Stainless steel", 28.0, true
-        );
-        PatineGheata iceSkatesCopy = new PatineGheata(iceSkatesAllArgs);
-
-        System.out.println(equipmentNoArgs);
-        System.out.println(equipmentAllArgs);
-        System.out.println(equipmentCopy);
-
-        System.out.println(roleNoArgs);
-        System.out.println(roleAllArgs);
-        System.out.println(roleCopy);
-
-        System.out.println(iceSkatesNoArgs);
-        System.out.println(iceSkatesAllArgs);
-        System.out.println(iceSkatesCopy);
-        //TASK2
+        // TASK 2
+//        task2();
 
         // TASK 3
+
         // Why <Object>?? Polymorphism, no?
         ArrayList<EchipamentSportiv> esList = new ArrayList<>();
         ArrayList<Role> roleList = new ArrayList<>();
@@ -73,20 +39,10 @@ public class Test {
         EquipmentJsonData equipmentData = readEquipmentJsonData();
 
         EquipmentJsonData.populateFromJson(equipmentData, esList, roleList, patineGheataList);
-
-        // Iterate through
-        System.out.println("EchipamentSportiv collection:");
-        displayCollection(esList);
-
-        System.out.println("\n\nRole collection:");
-        displayCollection(roleList);
-
-        System.out.println("\n\nPatineGheață collection:");
-        displayCollection(patineGheataList);
+//        task3_afis(esList, roleList, patineGheataList);
         // TASK 3
 
-        //TASK 4 [ I have to finish the skip the filter handler,
-        // then start to implement UI in my business logic.
+        //TASK 4 [ then start to implement UI in my business logic.
         // Create a separate class, not without the main method ]
 
         String typeOfFilterText = "What do u want to filter?\n0 -> Echipament Sportiv\t1 -> Role\t2 -> PatineGheata";
@@ -149,4 +105,56 @@ public class Test {
         }
     }
     //TASK 4
+
+    private static void task2() {
+        //TASK2
+        // EchipamentSportiv
+        EchipamentSportiv equipmentNoArgs = new EchipamentSportiv();
+        EchipamentSportiv equipmentAllArgs = new EchipamentSportiv(
+                "Helmet", "SafeRide", new BigDecimal("129.99"), 0.6, 12
+        );
+        EchipamentSportiv equipmentCopy = new EchipamentSportiv(equipmentAllArgs);
+
+        // Role
+        Role roleNoArgs = new Role();
+        Role roleAllArgs = new Role(
+                "Inline Skates", "RollerPro", new BigDecimal("499.99"), 3.2, 8,
+                42.0, 4, 80.0, "ABEC-7", true
+        );
+        Role roleCopy = new Role(roleAllArgs);
+
+        // PatineGheata: no-argument, all-arguments, and copy constructors
+        PatineGheata iceSkatesNoArgs = new PatineGheata();
+        PatineGheata iceSkatesAllArgs = new PatineGheata(
+                "Ice Skates", "IcePro", new BigDecimal("359.50"), 2.1, 10,
+                39.0, "Hockey", "Stainless steel", 28.0, true
+        );
+        PatineGheata iceSkatesCopy = new PatineGheata(iceSkatesAllArgs);
+
+        System.out.println(equipmentNoArgs);
+        System.out.println(equipmentAllArgs);
+        System.out.println(equipmentCopy);
+
+        System.out.println(roleNoArgs);
+        System.out.println(roleAllArgs);
+        System.out.println(roleCopy);
+
+        System.out.println(iceSkatesNoArgs);
+        System.out.println(iceSkatesAllArgs);
+        System.out.println(iceSkatesCopy);
+        //TASK2
+    }
+
+    private static void task3_afis(ArrayList<? extends EchipamentSportiv> esList, ArrayList<? extends EchipamentSportiv> roleList, ArrayList<? extends EchipamentSportiv> patineGheataList) {
+        // Iterate through
+        System.out.println("EchipamentSportiv collection:");
+        displayCollection(esList);
+
+        System.out.println("\n\nRole collection:");
+        displayCollection(roleList);
+
+        System.out.println("\n\nPatineGheață collection:");
+        displayCollection(patineGheataList);
+
+    }
 }
