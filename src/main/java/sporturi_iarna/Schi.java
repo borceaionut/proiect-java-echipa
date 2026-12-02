@@ -4,7 +4,6 @@ import model.EchipamentSportiv;
 import java.math.BigDecimal;
 
 public class Schi extends EchipamentSportiv {
-
     private double skiLengthCm;
     private double waistWidthMm;
     private double turnRadiusM;
@@ -90,14 +89,16 @@ public class Schi extends EchipamentSportiv {
     }
 
     @Override
+    public String getMaintenanceInstructions() {
+        return "Check binding release tension before the season, wax the bases regularly, and store skis upright in a dry area.";
+    }
+    @Override
     public String toString() {
-        return "Schi [" +
-                super.toString() +
+        return "Schi [" + super.toString() +
                 ", Length: " + skiLengthCm + " cm" +
                 ", Waist: " + waistWidthMm + " mm" +
                 ", Turn Radius: " + turnRadiusM + " m" +
                 ", Type: " + skiType +
-                ", Bindings: " + (includesBindings ? "Yes" : "No") +
-                "]";
+                ", Bindings: " + (includesBindings ? "Yes" : "No") + "]";
     }
 }

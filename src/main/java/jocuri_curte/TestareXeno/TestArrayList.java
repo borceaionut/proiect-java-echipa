@@ -1,8 +1,8 @@
-package TestareXeno;
+package jocuri_curte.TestareXeno;
 
 import jocuri_curte.Minge;
+import jocuri_curte.Racheta;
 import model.EchipamentSportiv;
-import tenis_badminton.Racheta;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;

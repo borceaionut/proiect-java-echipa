@@ -1,6 +1,5 @@
 package tenis_badminton;
 
-import java.io.File;
 import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Scanner;
