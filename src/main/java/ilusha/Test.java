@@ -2,8 +2,10 @@ package ilusha;
 
 import com.google.gson.Gson;
 import ilusha.JSON.EquipmentJsonData;
+import ilusha.UI.ResultPane;
 import model.EchipamentSportiv;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -30,7 +32,6 @@ public class Test {
 //        task2();
 
         // TASK 3
-
         // Why <Object>?? Polymorphism, no?
         ArrayList<EchipamentSportiv> esList = new ArrayList<>();
         ArrayList<Role> roleList = new ArrayList<>();
@@ -40,57 +41,15 @@ public class Test {
 
         EquipmentJsonData.populateFromJson(equipmentData, esList, roleList, patineGheataList);
 //        task3_afis(esList, roleList, patineGheataList);
-        // TASK 3
 
-        //TASK 4 [ then start to implement UI in my business logic.
-        // Create a separate class, not without the main method ]
+        //TASK 4
+//        task4(esList, roleList, patineGheataList);
 
-        String typeOfFilterText = "What do u want to filter?\n0 -> Echipament Sportiv\t1 -> Role\t2 -> PatineGheata";
-        String skipText = " (Press enter to skip) -> ";
-        String priceESFilterText = "Enter a price range" + skipText + "[Example: 0-130] ";
-
-        Scanner sc = new Scanner(System.in);
-
-        System.out.println(typeOfFilterText);
-        int typeOfFilter = sc.nextInt();
-        sc.nextLine();
-
-        switch (typeOfFilter) {
-            case 0 -> {
-                System.out.println(priceESFilterText);
-                Double[] filterPriceLimit = readRange(sc);
-
-                System.out.println("Enter weight range in kg" + skipText + "[Example: 2-3]");
-                Double[] filterWeightLimit = readRange(sc);
-
-                MyFilter.filterEchipamentSportiv(esList, filterPriceLimit, filterWeightLimit);
-            }
-            case 1 -> {
-                System.out.println("Enter a boot size range-> ");
-                Double[] bootSizeRange = readRange(sc);
-
-                System.out.println("Enter number of wheels -> ");
-                String input = sc.nextLine();
-                Integer wheelsPerSkate = input.isBlank() ? null : Integer.parseInt(input);
-                MyFilter.filterRole(roleList, bootSizeRange, wheelsPerSkate);
-            }
-            case 2 -> {
-                System.out.println("Insulated? (true/false)" + skipText);
-                String input = sc.nextLine();
-                Boolean patineFilterInsulated = input.isBlank() ? null : Boolean.parseBoolean(input);
-
-                System.out.println("Enter skate type" + skipText + "[Example: Hockey]");
-                input = sc.nextLine();
-                String patineFilterSkateType = input.isBlank() ? null : input;
-
-                System.out.println("Enter blade material" + skipText + "[Example: Carbon steel]");
-                input = sc.nextLine();
-                String patineFilterBladeMaterial = input.isBlank() ? null : input;
-
-                MyFilter.filterPatineGheata(patineGheataList, patineFilterInsulated, patineFilterSkateType, patineFilterBladeMaterial);
-            }
-            default -> System.out.println("Invalid equipment option.");
-        }
+        // TASK 5
+        SwingUtilities.invokeLater(() -> {
+            ResultPane window = new ResultPane(esList, roleList, patineGheataList);
+            window.setVisible(true);
+        });
     }
 
     private static EquipmentJsonData readEquipmentJsonData() throws IOException {
@@ -156,5 +115,54 @@ public class Test {
         System.out.println("\n\nPatineGheață collection:");
         displayCollection(patineGheataList);
 
+    }
+
+    private static void task4(ArrayList<EchipamentSportiv> esList, ArrayList<Role> roleList, ArrayList<PatineGheata> patineGheataList) {
+        String typeOfFilterText = "What do u want to filter?\n0 -> Echipament Sportiv\t1 -> Role\t2 -> PatineGheata";
+        String skipText = " (Press enter to skip) -> ";
+        String priceESFilterText = "Enter a price range" + skipText + "[Example: 0-130] ";
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println(typeOfFilterText);
+        int typeOfFilter = sc.nextInt();
+        sc.nextLine();
+
+        switch (typeOfFilter) {
+            case 0 -> {
+                System.out.println(priceESFilterText);
+                Double[] filterPriceLimit = readRange(sc);
+
+                System.out.println("Enter weight range in kg" + skipText + "[Example: 2-3]");
+                Double[] filterWeightLimit = readRange(sc);
+
+                MyFilter.filterEchipamentSportiv(esList, filterPriceLimit, filterWeightLimit);
+            }
+            case 1 -> {
+                System.out.println("Enter a boot size range-> ");
+                Double[] bootSizeRange = readRange(sc);
+
+                System.out.println("Enter number of wheels -> ");
+                String input = sc.nextLine();
+                Integer wheelsPerSkate = input.isBlank() ? null : Integer.parseInt(input);
+                MyFilter.filterRole(roleList, bootSizeRange, wheelsPerSkate);
+            }
+            case 2 -> {
+                System.out.println("Insulated? (true/false)" + skipText);
+                String input = sc.nextLine();
+                Boolean patineFilterInsulated = input.isBlank() ? null : Boolean.parseBoolean(input);
+
+                System.out.println("Enter skate type" + skipText + "[Example: Hockey]");
+                input = sc.nextLine();
+                String patineFilterSkateType = input.isBlank() ? null : input;
+
+                System.out.println("Enter blade material" + skipText + "[Example: Carbon steel]");
+                input = sc.nextLine();
+                String patineFilterBladeMaterial = input.isBlank() ? null : input;
+
+                MyFilter.filterPatineGheata(patineGheataList, patineFilterInsulated, patineFilterSkateType, patineFilterBladeMaterial);
+            }
+            default -> System.out.println("Invalid equipment option.");
+        }
     }
 }

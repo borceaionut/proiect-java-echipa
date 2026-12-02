@@ -1,6 +1,8 @@
 package model;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.List;
 
 
 public class EchipamentSportiv implements EquipmentInstructions {
@@ -11,6 +13,8 @@ public class EchipamentSportiv implements EquipmentInstructions {
     private int minimumUserAge;
 
     public static String CLASS_NAME = "EchipamentSportiv";
+    public static List<String> FILTER_LIST = Arrays.asList("Price", "Weight (kg)");
+    public static final String[] FieldsToString = {"Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min."};
 
     // 1. No-argument constructor
     public EchipamentSportiv() {

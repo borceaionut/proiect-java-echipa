@@ -3,16 +3,29 @@ package ilusha;
 import model.EchipamentSportiv;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.List;
 
 public class Role extends EchipamentSportiv {
-
-    public final static String CLASS_NAME = "Role";
 
     private double bootSize;
     private int wheelsPerSkate;
     private double wheelDiameterMm;
     private String bearingRating;
     private boolean hasHeelBrake;
+
+    public static final List<String> FILTER_LIST = Arrays.asList(
+            "Price range",
+            "Weight (kg)",
+            "Boot size (EU)",
+            "Wheels per skate"
+    );
+    public final static String CLASS_NAME = "Role";
+    public static final String[] FieldsToString = {
+            "Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min.",
+            "Mărime gheată", "Nr. roți", "Diametru roți (mm)", "Rulmenți", "Frână călcâi"
+    };
+
 
     public Role() {
         super();

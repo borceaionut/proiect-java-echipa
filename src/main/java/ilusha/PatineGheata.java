@@ -3,10 +3,23 @@ package ilusha;
 import model.EchipamentSportiv;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.List;
 
 public class PatineGheata extends EchipamentSportiv {
 
     public final static String CLASS_NAME = "PatineGheata";
+    public static final List<String> FILTER_LIST = Arrays.asList(
+            "Price range",
+            "Weight (kg)",
+            "Insulated",
+            "Skate type",
+            "Blade material"
+    );
+    public static final String[] FieldsToString = {
+            "Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min.",
+            "Mărime (EU)", "Tip patine", "Material lamă", "Lungime lamă (cm)", "Izolate termic"
+    };
 
     private double bootSizeEu;
     private String skateType;

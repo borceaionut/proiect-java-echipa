@@ -1,13 +1,16 @@
 package ilusha.UI;
 
+import ilusha.MyFilter;
 import ilusha.PatineGheata;
 import ilusha.Role;
 import model.EchipamentSportiv;
 
 import javax.swing.*;
-import javax.swing.border.*;
+import javax.swing.border.BevelBorder;
+import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicToggleButtonUI;
 import java.awt.*;
+import java.net.URL;
 import java.util.*;
 import java.util.List;
 
@@ -46,26 +49,9 @@ public class MainMenu extends JFrame {
     }
 
     private void initFilterDefinitions() {
-        filtersByType.put(EchipamentSportiv.CLASS_NAME, Arrays.asList(
-                "Price range",
-                "Weight (kg)",
-                "Brand rating (1–5)",
-                "Warranty (months)"
-        ));
-        filtersByType.put("Roller skates", Arrays.asList(
-                "Price range",
-                "Weight (kg)",
-                "Wheel diameter (mm)",
-                "ABEC rating",
-                "Boot size (EU)"
-        ));
-        filtersByType.put("Ice skates", Arrays.asList(
-                "Price range",
-                "Weight (kg)",
-                "Blade length (mm)",
-                "Stiffness index",
-                "Boot size (EU)"
-        ));
+        filtersByType.put(EchipamentSportiv.CLASS_NAME, EchipamentSportiv.FILTER_LIST);
+        filtersByType.put(Role.CLASS_NAME, Role.FILTER_LIST);
+        filtersByType.put(PatineGheata.CLASS_NAME, PatineGheata.FILTER_LIST);
     }
 
     private JPanel buildHeader() {
@@ -252,37 +238,17 @@ public class MainMenu extends JFrame {
     }
 
     private String getSelectedEquipmentType() {
-        if (sportEquipBtn.isSelected()) return "Sport equipment";
-        if (rollerSkatesBtn.isSelected()) return "Roller skates";
-        if (iceSkatesBtn.isSelected()) return "Ice skates";
-        return "Sport equipment";
+        if (sportEquipBtn.isSelected()) return EchipamentSportiv.CLASS_NAME;
+        if (rollerSkatesBtn.isSelected()) return Role.CLASS_NAME;
+        if (iceSkatesBtn.isSelected()) return PatineGheata.CLASS_NAME;
+        return EchipamentSportiv.CLASS_NAME;
     }
 
     private void executeSearch() {
-        StringBuilder summary = new StringBuilder();
-        summary.append("Button States (Boolean):\n")
-                .append("• Sport equipment: ").append(sportEquipBtn.isSelected()).append("\n")
-                .append("• Roller skates: ").append(rollerSkatesBtn.isSelected()).append("\n")
-                .append("• Ice skates: ").append(iceSkatesBtn.isSelected()).append("\n\n")
-                .append("Active Filters:\n");
-
-        if (activeFilterRows.isEmpty()) {
-            summary.append("• None selected");
-        } else {
-            for (FilterRow row : activeFilterRows) {
-                String min = row.minField.getText().trim();
-                String max = row.maxField.getText().trim();
-                summary.append("• ").append(row.name).append(": [ ")
-                        .append(min.isEmpty() ? "any" : min)
-                        .append(" – ")
-                        .append(max.isEmpty() ? "any" : max)
-                        .append(" ]\n");
-            }
-        }
-
         // !!! Search Result showing Logic
 
-        JOptionPane.showMessageDialog(this, summary.toString(), "Search Query", JOptionPane.INFORMATION_MESSAGE);
+
+//        JOptionPane.showMessageDialog(this, summary.toString(), "Search Query", JOptionPane.INFORMATION_MESSAGE);
     }
 
     // Represents one dynamically added filter line: Label [ min ] – [ max ] x
@@ -290,9 +256,10 @@ public class MainMenu extends JFrame {
         final String name;
         final JPanel panel;
 
-        // was 8, but it looks too wide
         final JTextField minField = new JTextField(4);
         final JTextField maxField = new JTextField(4);
+        final JTextField integerFilter = new JTextField(4);
+        JCheckBox boolFilterCheckBox = new JCheckBox();
 
         FilterRow(String name) {
             this.name = name;
@@ -304,6 +271,18 @@ public class MainMenu extends JFrame {
             JLabel label = new JLabel(name);
             label.setFont(new Font("SansSerif", Font.PLAIN, 13));
             label.setPreferredSize(new Dimension(155, 24));
+
+            URL coldUrl = getClass().getResource("/icons/snowflakeIcon.png");
+            URL fireUrl = getClass().getResource("/icons/fireIcon.png");
+
+            if (coldUrl == null || fireUrl == null) {
+                System.err.println("Icon not found! Check path in src/main/resources/");
+            } else {
+                boolFilterCheckBox.setFocusPainted(false);
+                boolFilterCheckBox.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                boolFilterCheckBox.setIcon(new ImageIcon(coldUrl));
+                boolFilterCheckBox.setSelectedIcon(new ImageIcon(fireUrl));
+            }
 
             JLabel dash = new JLabel("–");
             dash.setFont(new Font("SansSerif", Font.PLAIN, 13));
@@ -320,9 +299,15 @@ public class MainMenu extends JFrame {
             removeBtn.addActionListener(e -> removeFilterRow(this));
 
             panel.add(label);
-            panel.add(minField);
-            panel.add(dash);
-            panel.add(maxField);
+            if (MyFilter.boolFiltersList.contains(name)) {
+                panel.add(boolFilterCheckBox);
+            } else if (MyFilter.integerFiltersList.contains(name)) {
+                panel.add(integerFilter);
+            } else {
+                panel.add(minField);
+                panel.add(dash);
+                panel.add(maxField);
+            }
             panel.add(removeBtn);
         }
     }

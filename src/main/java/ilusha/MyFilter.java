@@ -4,11 +4,15 @@ import model.EchipamentSportiv;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Scanner;
 
 public class MyFilter {
 
     public static final Double[] DEFAULT_LIMIT_RANGE = {0.0, 999.99};
+    public static final List<String> boolFiltersList = Arrays.asList(PatineGheata.FILTER_LIST.get(2));
+    public static final List<String> integerFiltersList = Arrays.asList(Role.FILTER_LIST.get(3));
 
     static Double[] readRange(Scanner sc) {
         String input = sc.nextLine().trim();
@@ -65,7 +69,6 @@ public class MyFilter {
                 System.out.println(patineGheata);
             }
         }
-
     }
 
     // Filter Role
@@ -81,7 +84,5 @@ public class MyFilter {
                 System.out.println(role);
             }
         }
-
     }
-
 }
