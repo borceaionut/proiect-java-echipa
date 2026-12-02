@@ -1,4 +1,4 @@
-package tenis_badminton;
+package jocuri_curte;
 
 import model.EchipamentSportiv;
 import java.math.BigDecimal;
