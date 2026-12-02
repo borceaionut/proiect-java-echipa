@@ -90,6 +90,16 @@ public class Snowboard extends EchipamentSportiv {
     }
 
     @Override
+    public String getUsageInstructions() {
+        return "Strap both boots securely into the bindings. Maintain balanced posture with knees slightly bent while carving down groomed slopes.";
+    }
+
+    @Override
+    public String getMaintenanceInstructions() {
+        return "Wax the base every 4-5 riding days, sharpen steel edges regularly, and wipe dry after riding to prevent rust.";
+    }
+
+    @Override
     public String toString() {
         return "Snowboard [" +
                 super.toString() +
