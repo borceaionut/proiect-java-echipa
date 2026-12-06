@@ -23,7 +23,7 @@ public class Role extends EchipamentSportiv {
     public final static String CLASS_NAME = "Role";
     public static final String[] FieldsToString = {
             "Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min.",
-            "Mărime gheată", "Nr. roți", "Diametru roți (mm)", "Rulmenți", "Frână călcâi"
+            "Mărime", "Nr. roți", "Diametru roți (mm)", "Rulmenți", "Frână călcâi"
     };
 
 

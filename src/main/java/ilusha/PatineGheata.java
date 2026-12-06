@@ -12,9 +12,9 @@ public class PatineGheata extends EchipamentSportiv {
     public static final List<String> FILTER_LIST = Arrays.asList(
             "Price range",
             "Weight (kg)",
-            "Insulated",
             "Skate type",
-            "Blade material"
+            "Blade material",
+            "Insulated"
     );
     public static final String[] FieldsToString = {
             "Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min.",

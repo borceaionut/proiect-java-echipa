@@ -14,14 +14,9 @@ public class EchipamentSportiv implements EquipmentInstructions {
     private double weightKg;
     private int minimumUserAge;
 
-    public static String CLASS_NAME = "EchipamentSportiv";
+    public final static String CLASS_NAME = "EchipamentSportiv";
     public static List<String> FILTER_LIST = Arrays.asList("Price", "Weight (kg)");
-//    public static final Map<String, Function<>> FieldsToString = {"Nume (ID)": getN, "Brand", "Preț", "Greutate (kg)", "Vârstă min."};
-    public static final Map<String, Function<EchipamentSportiv, Object>> FieldsToString = Map.of(
-        "Nume (ID)", EchipamentSportiv::getName,
-
-
-);
+    public static final List<String> FieldsToString = Arrays.asList("Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min.");
 
     // 1. No-argument constructor
     public EchipamentSportiv() {

@@ -6,14 +6,11 @@ import ilusha.Role;
 import model.EchipamentSportiv;
 
 import javax.swing.*;
-import javax.swing.border.BevelBorder;
 import javax.swing.border.EmptyBorder;
-import javax.swing.plaf.basic.BasicToggleButtonUI;
 import java.awt.*;
-import java.io.IOException;
-import java.net.URL;
 import java.util.*;
 import java.util.List;
+import static ilusha.MyFilter.readRange;
 
 public class MainMenu extends JFrame {
 
@@ -30,7 +27,9 @@ public class MainMenu extends JFrame {
     private final JPanel dynamicFiltersPanel = new JPanel();
     private final JButton addFilterBtn = new JButton("+");
 
-    private final List<EchipamentSportiv> echipamentSportivList, roleList, pGList;
+    private final List<EchipamentSportiv> echipamentSportivList;
+    private final List<Role> roleList;
+    private final List<PatineGheata> pGList;
 
     public MainMenu(
             List<EchipamentSportiv> echipamentSportivList,
@@ -210,7 +209,7 @@ public class MainMenu extends JFrame {
         if (activeFilterNames.contains(filterName)) return;
 
         activeFilterNames.add(filterName);
-        FilterRow row = new FilterRow(filterName);
+        FilterRow row = new FilterRow(filterName, this);
         activeFilterRows.add(row);
 
         dynamicFiltersPanel.add(row.panel);
@@ -219,7 +218,7 @@ public class MainMenu extends JFrame {
         dynamicFiltersPanel.repaint();
     }
 
-    private void removeFilterRow(FilterRow row) {
+    public void removeFilterRow(FilterRow row) {
         activeFilterNames.remove(row.name);
         activeFilterRows.remove(row);
         dynamicFiltersPanel.removeAll();
@@ -253,16 +252,15 @@ public class MainMenu extends JFrame {
         return EchipamentSportiv.CLASS_NAME;
     }
 
-    private void executeSearch() throws IOException {
-        // Доделать что наделал ту гемини
-        //
+    private void executeSearch() {
+        // Доделать, что наделал ту гемини
 
-        List<EchipamentSportiv> resultList = List.of();
-        List<EchipamentSportiv> resultRoleList = List.of();
-        List<EchipamentSportiv> resultList = List.of();
+        List<EchipamentSportiv> resultESList = List.copyOf(echipamentSportivList);
+        List<Role> resultRoleList = List.copyOf(roleList);
+        List<PatineGheata> resultPGList = List.copyOf(pGList);
 
         // Map each active row's field name -> Double[]{min, max}
-        Map<String, Double[]> ranges = new HashMap<>();
+        Map<String, Object> ranges = new HashMap<>();
 
         if (activeFilterRows.isEmpty()) {
             JOptionPane.showMessageDialog(
@@ -274,9 +272,16 @@ public class MainMenu extends JFrame {
         } else {
             try {
                 for (FilterRow row : activeFilterRows) {
-                    String fieldName = row.name; // e.g. from row's JComboBox
-                    Double[] range = parseRowRange(row);
-                    ranges.put(fieldName, range);
+                    String fieldName = row.name;
+                    switch (row.typeOfFilter) {
+                        case BOOL -> ranges.put(fieldName, row.boolFilterCheckBox.isSelected());
+                        case STRING -> ranges.put(fieldName, row.stringField.getText());
+                        case INTEGER -> ranges.put(fieldName, Integer.parseInt(row.integerField.getText()));
+                        case DEFAULT -> {
+                            Double[] range = readRange(row);
+                            ranges.put(fieldName, range);
+                        }
+                    }
                 }
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(
@@ -289,171 +294,37 @@ public class MainMenu extends JFrame {
             }
         }
 
-        // Grab the boolean checkbox state if visible/enabled for the current type (null = ignore)
-        Boolean boolFilter = boolFilterCheckBox.isVisible() ? boolFilterCheckBox.isSelected() : null;
 
         // Route ranges to the matching MyFilter method
         switch (getSelectedEquipmentType()) {
-            case Role.CLASS_NAME -> resultRoleList = MyFilter.filterRole(
-                    roleList,
-                    ranges.get("Preț"),
-                    ranges.get("Greutate (kg)"),
-                    ranges.get("Vârstă min."),
-                    ranges.get("Mărime gheată"),
-                    ranges.get("Nr. roți"),
-                    ranges.get("Diametru roți (mm)"),
-                    boolFilter // hasHeelBrake
+            case EchipamentSportiv.CLASS_NAME -> MyFilter.filterEchipamentSportiv(
+                    resultESList,
+                    (Double[]) ranges.get("Preț"),
+                    (Double[]) ranges.get("Greutate (kg)")
             );
-            case PatineGheata.CLASS_NAME -> resultList = MyFilter.filterPatineGheata(
-                    patineList,
-                    ranges.get("Preț"),
-                    ranges.get("Greutate (kg)"),
-                    ranges.get("Vârstă min."),
-                    ranges.get("Mărime (EU)"),
-                    ranges.get("Lungime lamă (cm)"),
-                    boolFilter // insulated
+            case Role.CLASS_NAME -> MyFilter.filterRole(
+                    resultRoleList,
+                    (Double[]) ranges.get("Preț"),
+                    (Double[]) ranges.get("Greutate (kg)"),
+                    (Double[]) ranges.get(Role.FieldsToString[5]),
+                    (int) ranges.get(Role.FieldsToString[6])
             );
-            case EchipamentSportiv.CLASS_NAME -> resultList = MyFilter.filterEchipamentSportiv(
-                    echipamentSportivList,
-                    ranges.get("Preț"),
-                    ranges.get("Greutate (kg)"),
-                    ranges.get("Vârstă min.")
+            case PatineGheata.CLASS_NAME -> MyFilter.filterPatineGheata(
+                    resultPGList,
+                    (Double[]) ranges.get("Preț"),
+                    (Double[]) ranges.get("Greutate (kg)"),
+                    (String) ranges.get(PatineGheata.FieldsToString[6]),
+                    (String) ranges.get(PatineGheata.FieldsToString[7]),
+                    (boolean) ranges.get(PatineGheata.FieldsToString[9])
+                    // hasHeelBrake
             );
         }
 
         // Pass final references into ResultPane
-        List<EchipamentSportiv> finalEs = resultList;
-        List<Role> finalRole = resultList;
-        List<PatineGheata> finalPG = resultPGList;
 
         SwingUtilities.invokeLater(() -> {
-            ResultPane window = new ResultPane(finalEs, finalRole, finalPG);
+            ResultPane window = new ResultPane(resultESList, resultRoleList, resultPGList);
             window.setVisible(true);
         });
-    }
-    private Double[] parseRowRange(FilterRow row) throws NumberFormatException {
-        String minText = row.minField.getText().trim();
-        String maxText = row.maxField.getText().trim();
-
-        if (minText.isEmpty() && maxText.isEmpty()) {
-            return null; // Let MyFilter skip this criterion
-        }
-
-        double min = Double.parseDouble(minText);
-        double max = Double.parseDouble(maxText);
-
-        if (min > max) {
-            double temp = min;
-            min = max;
-            max = temp;
-        }
-
-        return new Double[]{min, max};
-    }
-}
-
-    // Represents one dynamically added filter line: Label [ min ] – [ max ] x
-    public class FilterRow {
-        final String name;
-        final Double minValue;
-        final Double maxValue;
-        final JPanel panel;
-
-        final JTextField minField = new JTextField(4);
-        final JTextField maxField = new JTextField(4);
-        final JTextField integerFilter = new JTextField(4);
-        JCheckBox boolFilterCheckBox = new JCheckBox();
-
-        FilterRow(String name) {
-            this.name = name;
-            this.panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-            this.panel.setOpaque(false);
-            this.panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-            this.panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
-
-            JLabel label = new JLabel(name);
-            label.setFont(new Font("SansSerif", Font.PLAIN, 13));
-            label.setPreferredSize(new Dimension(155, 24));
-
-            URL coldUrl = getClass().getResource("/icons/snowflakeIcon.png");
-            URL fireUrl = getClass().getResource("/icons/fireIcon.png");
-
-            if (coldUrl == null || fireUrl == null) {
-                System.err.println("Icon not found! Check path in src/main/resources/");
-            } else {
-                boolFilterCheckBox.setFocusPainted(false);
-                boolFilterCheckBox.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                boolFilterCheckBox.setIcon(new ImageIcon(coldUrl));
-                boolFilterCheckBox.setSelectedIcon(new ImageIcon(fireUrl));
-            }
-
-            minValue = Double.parseDouble(minField.getText());
-            maxValue = Double.parseDouble(maxField.getText());
-
-            JLabel dash = new JLabel("–");
-            dash.setToolTipText(minValue>maxValue ? "Maybe try them in reverse":"Gooooooood!");
-            dash.setFont(new Font("SansSerif", Font.PLAIN, 13));
-
-            JButton removeBtn = new JButton("×");
-            removeBtn.setFont(new Font("SansSerif", Font.PLAIN, 12));
-            removeBtn.setMargin(new Insets(0, 5, 0, 5));
-            removeBtn.setBorderPainted(false);
-            removeBtn.setContentAreaFilled(false);
-            removeBtn.setFocusPainted(false);
-            removeBtn.setForeground(new Color(140, 145, 155));
-            removeBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            removeBtn.setToolTipText("Remove filter");
-            removeBtn.addActionListener(e -> removeFilterRow(this));
-
-            panel.add(label);
-            if (MyFilter.boolFiltersList.contains(name)) {
-                panel.add(boolFilterCheckBox);
-            } else if (MyFilter.integerFiltersList.contains(name)) {
-                panel.add(integerFilter);
-            } else {
-                panel.add(minField);
-                panel.add(dash);
-                panel.add(maxField);
-            }
-            panel.add(removeBtn);
-        }
-    }
-
-    // Custom 3D pushable toggle button with raised (false) and sunken (true) bevel states
-    private static class ThreeDToggleButton extends JToggleButton {
-        private static final Color UNPRESSED_BG = new Color(238, 240, 243);
-        private static final Color PRESSED_BG = new Color(214, 224, 238);
-
-        ThreeDToggleButton(String text) {
-            super(text);
-            setUI(new BasicToggleButtonUI());
-            setFocusPainted(false);
-            setOpaque(true);
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setFont(new Font("SansSerif", Font.PLAIN, 12));
-            update3DState();
-
-            addItemListener(e -> update3DState());
-        }
-
-        private void update3DState() {
-            if (isSelected()) {
-                // Pressed (true): sunken 3D bevel + shifted inner padding
-                setBackground(PRESSED_BG);
-                setFont(getFont().deriveFont(Font.BOLD));
-                setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createBevelBorder(BevelBorder.LOWERED),
-                        new EmptyBorder(7, 15, 5, 13)
-                ));
-            } else {
-                // Unpressed (false): raised 3D bevel
-                setBackground(UNPRESSED_BG);
-                setFont(getFont().deriveFont(Font.PLAIN));
-                setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createBevelBorder(BevelBorder.RAISED),
-                        new EmptyBorder(6, 14, 6, 14)
-                ));
-            }
-        }
     }
 }

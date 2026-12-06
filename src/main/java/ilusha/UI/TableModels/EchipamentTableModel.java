@@ -16,8 +16,8 @@ public class EchipamentTableModel extends AbstractTableModel {
     }
 
     @Override public int getRowCount() { return data.size(); }
-    @Override public int getColumnCount() { return EchipamentSportiv.FieldsToString.length; }
-    @Override public String getColumnName(int col) { return EchipamentSportiv.FieldsToString[col]; }
+    @Override public int getColumnCount() { return EchipamentSportiv.FieldsToString.size(); }
+    @Override public String getColumnName(int col) { return EchipamentSportiv.FieldsToString.get(col); }
 
     @Override
     public Class<?> getColumnClass(int col) {
