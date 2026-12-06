@@ -2,6 +2,9 @@ package ilusha.UI;
 
 import ilusha.PatineGheata;
 import ilusha.Role;
+import ilusha.UI.TableModels.EchipamentTableModel;
+import ilusha.UI.TableModels.PatineTableModel;
+import ilusha.UI.TableModels.RoleTableModel;
 import model.EchipamentSportiv;
 
 import javax.swing.*;

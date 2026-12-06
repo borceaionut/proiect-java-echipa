@@ -5,6 +5,7 @@ import ilusha.Role;
 import model.EchipamentSportiv;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class EquipmentJsonData {
     ArrayList<EchipamentSportivJson> echipamentSportiv;
@@ -12,7 +13,9 @@ public class EquipmentJsonData {
     ArrayList<PatineGheataJson> patineGheata;
 
 
-    public static void populateFromJson(EquipmentJsonData equipmentData, ArrayList<EchipamentSportiv> esList, ArrayList<Role> roleList, ArrayList<PatineGheata> patineGheataList) {
+    public static void populateFromJson(
+            EquipmentJsonData equipmentData, List<EchipamentSportiv> esList,
+            List<Role> roleList, List<PatineGheata> patineGheataList) {
         // Populate the lists from JSON
         for (EchipamentSportivJson equipmentJson : equipmentData.echipamentSportiv) {
             esList.add(new EchipamentSportiv(

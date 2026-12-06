@@ -2,7 +2,7 @@ package ilusha;
 
 import com.google.gson.Gson;
 import ilusha.JSON.EquipmentJsonData;
-import ilusha.UI.ResultPane;
+import ilusha.UI.MainMenu;
 import model.EchipamentSportiv;
 
 import javax.swing.*;
@@ -13,6 +13,7 @@ import java.io.Reader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 import static ilusha.MyFilter.readRange;
@@ -33,26 +34,26 @@ public class Test {
 
         // TASK 3
         // Why <Object>?? Polymorphism, no?
-        ArrayList<EchipamentSportiv> esList = new ArrayList<>();
-        ArrayList<Role> roleList = new ArrayList<>();
-        ArrayList<PatineGheata> patineGheataList = new ArrayList<>();
+        List<EchipamentSportiv> esList = new ArrayList<>();
+        List<Role> roleList = new ArrayList<>();
+        List<PatineGheata> patineGheataList = new ArrayList<>();
 
         EquipmentJsonData equipmentData = readEquipmentJsonData();
-
         EquipmentJsonData.populateFromJson(equipmentData, esList, roleList, patineGheataList);
+
+        SwingUtilities.invokeLater(() -> new MainMenu(esList, roleList, patineGheataList).setVisible(true));
 //        task3_afis(esList, roleList, patineGheataList);
 
         //TASK 4
 //        task4(esList, roleList, patineGheataList);
 
         // TASK 5
-        SwingUtilities.invokeLater(() -> {
-            ResultPane window = new ResultPane(esList, roleList, patineGheataList);
-            window.setVisible(true);
-        });
-    }
 
-    private static EquipmentJsonData readEquipmentJsonData() throws IOException {
+    }
+    //TASK 4
+
+
+    public static EquipmentJsonData readEquipmentJsonData() throws IOException {
         InputStream inputStream = Test.class.getResourceAsStream(EQUIPMENT_JSON_FILE);
 
         if (inputStream == null) {
@@ -63,7 +64,6 @@ public class Test {
             return new Gson().fromJson(reader, EquipmentJsonData.class);
         }
     }
-    //TASK 4
 
     private static void task2() {
         //TASK2

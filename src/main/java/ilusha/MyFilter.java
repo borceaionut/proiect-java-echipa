@@ -31,7 +31,7 @@ public class MyFilter {
     }
 
     // Filter Echipament Sportiv
-    static void filterEchipamentSportiv(ArrayList<EchipamentSportiv> equipmentList, Double[] priceLimit, Double[] weightLimit) {
+    public static void filterEchipamentSportiv(List<EchipamentSportiv> equipmentList, Double[] priceLimit, Double[] weightLimit) {
         if (priceLimit == null && weightLimit == null) {
             equipmentList.forEach(System.out::println);
             return;
@@ -56,7 +56,7 @@ public class MyFilter {
     }
 
     // Filter Patine Gheata
-    static void filterPatineGheata(ArrayList<PatineGheata> patineGheataList, Boolean insulated, String skateType, String bladeMaterial) {
+    public static void filterPatineGheata(List<PatineGheata> patineGheataList, Boolean insulated, String skateType, String bladeMaterial) {
         for (PatineGheata patineGheata : patineGheataList) {
 
             boolean bladeMaterialMatches = bladeMaterial == null || bladeMaterial.equalsIgnoreCase(patineGheata.getBladeMaterial());
@@ -72,7 +72,7 @@ public class MyFilter {
     }
 
     // Filter Role
-    static void filterRole(ArrayList<Role> roleList, Double[] bootSizeLimit, Integer wheelsPerSkate) {
+    public static void filterRole(List<Role> roleList, Double[] bootSizeLimit, Integer wheelsPerSkate) {
         for (Role role : roleList) {
             boolean bootSizeMatches = true;
             if (bootSizeLimit != null) {

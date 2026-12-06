@@ -3,6 +3,8 @@ package model;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 
 public class EchipamentSportiv implements EquipmentInstructions {
@@ -14,7 +16,12 @@ public class EchipamentSportiv implements EquipmentInstructions {
 
     public static String CLASS_NAME = "EchipamentSportiv";
     public static List<String> FILTER_LIST = Arrays.asList("Price", "Weight (kg)");
-    public static final String[] FieldsToString = {"Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min."};
+//    public static final Map<String, Function<>> FieldsToString = {"Nume (ID)": getN, "Brand", "Preț", "Greutate (kg)", "Vârstă min."};
+    public static final Map<String, Function<EchipamentSportiv, Object>> FieldsToString = Map.of(
+        "Nume (ID)", EchipamentSportiv::getName,
+
+
+);
 
     // 1. No-argument constructor
     public EchipamentSportiv() {

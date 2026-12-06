@@ -10,6 +10,7 @@ import javax.swing.border.BevelBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicToggleButtonUI;
 import java.awt.*;
+import java.io.IOException;
 import java.net.URL;
 import java.util.*;
 import java.util.List;
@@ -29,11 +30,19 @@ public class MainMenu extends JFrame {
     private final JPanel dynamicFiltersPanel = new JPanel();
     private final JButton addFilterBtn = new JButton("+");
 
-    public MainMenu() {
+    private final List<EchipamentSportiv> echipamentSportivList, roleList, pGList;
+
+    public MainMenu(
+            List<EchipamentSportiv> echipamentSportivList,
+            List<Role> roleList,
+            List<PatineGheata> pGList) {
         super("Main menu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(580, 440);
         setLocationRelativeTo(null);
+        this.echipamentSportivList = echipamentSportivList;
+        this.roleList = roleList;
+        this.pGList = pGList;
 
         initFilterDefinitions();
 
@@ -244,16 +253,110 @@ public class MainMenu extends JFrame {
         return EchipamentSportiv.CLASS_NAME;
     }
 
-    private void executeSearch() {
-        // !!! Search Result showing Logic
+    private void executeSearch() throws IOException {
+        // Доделать что наделал ту гемини
+        //
 
+        List<EchipamentSportiv> resultList = List.of();
+        List<EchipamentSportiv> resultRoleList = List.of();
+        List<EchipamentSportiv> resultList = List.of();
 
-//        JOptionPane.showMessageDialog(this, summary.toString(), "Search Query", JOptionPane.INFORMATION_MESSAGE);
+        // Map each active row's field name -> Double[]{min, max}
+        Map<String, Double[]> ranges = new HashMap<>();
+
+        if (activeFilterRows.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No filters were applied — showing all items.",
+                    "Search Query",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } else {
+            try {
+                for (FilterRow row : activeFilterRows) {
+                    String fieldName = row.name; // e.g. from row's JComboBox
+                    Double[] range = parseRowRange(row);
+                    ranges.put(fieldName, range);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please enter valid numbers in all min/max fields.",
+                        "Invalid Filter Input",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return; // Stop before opening ResultPane
+            }
+        }
+
+        // Grab the boolean checkbox state if visible/enabled for the current type (null = ignore)
+        Boolean boolFilter = boolFilterCheckBox.isVisible() ? boolFilterCheckBox.isSelected() : null;
+
+        // Route ranges to the matching MyFilter method
+        switch (getSelectedEquipmentType()) {
+            case Role.CLASS_NAME -> resultRoleList = MyFilter.filterRole(
+                    roleList,
+                    ranges.get("Preț"),
+                    ranges.get("Greutate (kg)"),
+                    ranges.get("Vârstă min."),
+                    ranges.get("Mărime gheată"),
+                    ranges.get("Nr. roți"),
+                    ranges.get("Diametru roți (mm)"),
+                    boolFilter // hasHeelBrake
+            );
+            case PatineGheata.CLASS_NAME -> resultList = MyFilter.filterPatineGheata(
+                    patineList,
+                    ranges.get("Preț"),
+                    ranges.get("Greutate (kg)"),
+                    ranges.get("Vârstă min."),
+                    ranges.get("Mărime (EU)"),
+                    ranges.get("Lungime lamă (cm)"),
+                    boolFilter // insulated
+            );
+            case EchipamentSportiv.CLASS_NAME -> resultList = MyFilter.filterEchipamentSportiv(
+                    echipamentSportivList,
+                    ranges.get("Preț"),
+                    ranges.get("Greutate (kg)"),
+                    ranges.get("Vârstă min.")
+            );
+        }
+
+        // Pass final references into ResultPane
+        List<EchipamentSportiv> finalEs = resultList;
+        List<Role> finalRole = resultList;
+        List<PatineGheata> finalPG = resultPGList;
+
+        SwingUtilities.invokeLater(() -> {
+            ResultPane window = new ResultPane(finalEs, finalRole, finalPG);
+            window.setVisible(true);
+        });
     }
+    private Double[] parseRowRange(FilterRow row) throws NumberFormatException {
+        String minText = row.minField.getText().trim();
+        String maxText = row.maxField.getText().trim();
+
+        if (minText.isEmpty() && maxText.isEmpty()) {
+            return null; // Let MyFilter skip this criterion
+        }
+
+        double min = Double.parseDouble(minText);
+        double max = Double.parseDouble(maxText);
+
+        if (min > max) {
+            double temp = min;
+            min = max;
+            max = temp;
+        }
+
+        return new Double[]{min, max};
+    }
+}
 
     // Represents one dynamically added filter line: Label [ min ] – [ max ] x
-    private class FilterRow {
+    public class FilterRow {
         final String name;
+        final Double minValue;
+        final Double maxValue;
         final JPanel panel;
 
         final JTextField minField = new JTextField(4);
@@ -284,7 +387,11 @@ public class MainMenu extends JFrame {
                 boolFilterCheckBox.setSelectedIcon(new ImageIcon(fireUrl));
             }
 
+            minValue = Double.parseDouble(minField.getText());
+            maxValue = Double.parseDouble(maxField.getText());
+
             JLabel dash = new JLabel("–");
+            dash.setToolTipText(minValue>maxValue ? "Maybe try them in reverse":"Gooooooood!");
             dash.setFont(new Font("SansSerif", Font.PLAIN, 13));
 
             JButton removeBtn = new JButton("×");
@@ -348,9 +455,5 @@ public class MainMenu extends JFrame {
                 ));
             }
         }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new MainMenu().setVisible(true));
     }
 }

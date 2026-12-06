@@ -1,4 +1,4 @@
-package ilusha.UI;
+package ilusha.UI.TableModels;
 
 import ilusha.Role;
 
@@ -6,10 +6,10 @@ import javax.swing.table.AbstractTableModel;
 import java.math.BigDecimal;
 import java.util.List;
 
-class RoleTableModel extends AbstractTableModel {
+public class RoleTableModel extends AbstractTableModel {
     private final List<Role> data;
 
-    RoleTableModel(List<Role> data) {
+    public RoleTableModel(List<Role> data) {
         this.data = data;
     }
 
