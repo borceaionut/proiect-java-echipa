@@ -57,56 +57,50 @@ public class MyFilter {
             return;
         }
 
-        for (EchipamentSportiv equipment : list) {
-            boolean priceMatches = true;
-            boolean weightMatches = true;
+        list.removeIf(equipment -> {
+            boolean priceMatches = priceLimit == null ||
+                    (equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[0])) >= 0)
+                            && equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[1])) <= 0;
+            boolean weightMatches = weightLimit == null ||
+                    (equipment.getWeightKg() >= weightLimit[0] && equipment.getWeightKg() <= weightLimit[1]);
 
-            if (priceLimit != null) {
-                priceMatches = equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[0])) >= 0
-                        && equipment.getPrice().compareTo(BigDecimal.valueOf(priceLimit[1])) <= 0;
-            }
-            if (weightLimit != null) {
-                weightMatches = equipment.getWeightKg() >= weightLimit[0] && equipment.getWeightKg() <= weightLimit[1];
-            }
+            return !(priceMatches && weightMatches); // Remove if it fails either check
+        });
 
-            if (priceMatches && weightMatches) {
-                list.remove(equipment);
-            }
-        }
     }
 
     // Filter Patine Gheata
     public static void filterPatineGheata(List<PatineGheata> patineGheataList, Double[] priceLimit, Double[] weightLimit,
                                           String skateType, String bladeMaterial, Boolean insulated) {
         filterEchipamentSportiv(patineGheataList, priceLimit, weightLimit);
-        for (PatineGheata patineGheata : patineGheataList) {
 
-            boolean bladeMaterialMatches = bladeMaterial == null || bladeMaterial.equalsIgnoreCase(patineGheata.getBladeMaterial());
-            boolean insulatedMatches = insulated == null || patineGheata.isInsulated() == insulated;
-            boolean skateTypeMatches = skateType.isBlank()
+        patineGheataList.removeIf(patineGheata -> {
+            boolean bladeMaterialMatches = bladeMaterial == null || bladeMaterial.isBlank()
+                    || (patineGheata.getBladeMaterial() != null
+                    && patineGheata.getBladeMaterial().equalsIgnoreCase(bladeMaterial.trim()));
+
+            boolean skateTypeMatches = skateType == null || skateType.isBlank()
                     || (patineGheata.getSkateType() != null
                     && patineGheata.getSkateType().equalsIgnoreCase(skateType.trim()));
 
-            if (insulatedMatches && skateTypeMatches && bladeMaterialMatches) {
-                System.out.println(patineGheata);
-            }
-        }
+            boolean insulatedMatches = insulated == null || patineGheata.isInsulated() == insulated;
+
+            return !(bladeMaterialMatches && skateTypeMatches && insulatedMatches);
+        });
     }
 
     // Filter Role
     public static void filterRole(List<Role> roleList, Double[] priceLimit, Double[] weightLimit,
                                   Double[] bootSizeLimit, Integer wheelsPerSkate) {
         filterEchipamentSportiv(roleList, priceLimit, weightLimit);
-        for (Role role : roleList) {
-            boolean bootSizeMatches = true;
-            if (bootSizeLimit != null) {
-                bootSizeMatches = role.getBootSize() >= bootSizeLimit[0] && role.getBootSize() <= bootSizeLimit[1];
-            }
-            boolean wheelsPerSkateMatches = wheelsPerSkate == null || role.getWheelsPerSkate() == wheelsPerSkate;
 
-            if (!bootSizeMatches && !wheelsPerSkateMatches) {
-                roleList.remove(role);
-            }
-        }
+        roleList.removeIf(role -> {
+            boolean bootSizeMatches = bootSizeLimit == null ||
+                    (role.getBootSize() >= bootSizeLimit[0] && role.getBootSize() <= bootSizeLimit[1]);
+            boolean wheelsPerSkateMatches = wheelsPerSkate == null ||
+                    role.getWheelsPerSkate() == wheelsPerSkate;
+
+            return !(bootSizeMatches && wheelsPerSkateMatches);
+        });
     }
 }

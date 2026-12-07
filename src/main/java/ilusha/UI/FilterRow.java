@@ -82,7 +82,7 @@ public class FilterRow {
                 String minValue = minField.getText();
                 String maxValue = maxField.getText();
                 if (!minValue.isBlank() && !maxValue.isBlank()) {
-                    return Integer.parseInt(minValue) > Integer.parseInt(maxValue) ?
+                    return Double.parseDouble(minValue) > Double.parseDouble(maxValue) ?
                             "Maybe try them in reverse":"Gooooooood!";
                 }
                 return "";

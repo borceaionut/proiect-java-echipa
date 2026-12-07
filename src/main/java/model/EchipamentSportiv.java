@@ -15,7 +15,7 @@ public class EchipamentSportiv implements EquipmentInstructions {
     private int minimumUserAge;
 
     public final static String CLASS_NAME = "EchipamentSportiv";
-    public static List<String> FILTER_LIST = Arrays.asList("Price", "Weight (kg)");
+    public static List<String> FILTER_LIST = Arrays.asList("Price range", "Weight (kg)");
     public static final List<String> FieldsToString = Arrays.asList("Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min.");
 
     // 1. No-argument constructor

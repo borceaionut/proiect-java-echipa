@@ -255,9 +255,9 @@ public class MainMenu extends JFrame {
     private void executeSearch() {
         // Доделать, что наделал ту гемини
 
-        List<EchipamentSportiv> resultESList = List.copyOf(echipamentSportivList);
-        List<Role> resultRoleList = List.copyOf(roleList);
-        List<PatineGheata> resultPGList = List.copyOf(pGList);
+        List<EchipamentSportiv> resultESList = new ArrayList<>(echipamentSportivList);
+        List<Role> resultRoleList = new ArrayList<>(roleList);
+        List<PatineGheata> resultPGList = new ArrayList<>(pGList);
 
         // Map each active row's field name -> Double[]{min, max}
         Map<String, Object> ranges = new HashMap<>();
@@ -299,24 +299,23 @@ public class MainMenu extends JFrame {
         switch (getSelectedEquipmentType()) {
             case EchipamentSportiv.CLASS_NAME -> MyFilter.filterEchipamentSportiv(
                     resultESList,
-                    (Double[]) ranges.get("Preț"),
-                    (Double[]) ranges.get("Greutate (kg)")
+                    (Double[]) ranges.get("Price"),
+                    (Double[]) ranges.get("Weight (kg)")
             );
             case Role.CLASS_NAME -> MyFilter.filterRole(
                     resultRoleList,
-                    (Double[]) ranges.get("Preț"),
-                    (Double[]) ranges.get("Greutate (kg)"),
-                    (Double[]) ranges.get(Role.FieldsToString[5]),
-                    (int) ranges.get(Role.FieldsToString[6])
+                    (Double[]) ranges.get("Price range"),
+                    (Double[]) ranges.get("Weight (kg)"),
+                    (Double[]) ranges.get(Role.FILTER_LIST.get(2)), // Boot size key from FILTER_LIST
+                    (Integer) ranges.get(Role.FILTER_LIST.get(3))   // Wrapper Integer, not int
             );
             case PatineGheata.CLASS_NAME -> MyFilter.filterPatineGheata(
                     resultPGList,
-                    (Double[]) ranges.get("Preț"),
-                    (Double[]) ranges.get("Greutate (kg)"),
-                    (String) ranges.get(PatineGheata.FieldsToString[6]),
-                    (String) ranges.get(PatineGheata.FieldsToString[7]),
-                    (boolean) ranges.get(PatineGheata.FieldsToString[9])
-                    // hasHeelBrake
+                    (Double[]) ranges.get("Price range"),
+                    (Double[]) ranges.get("Weight (kg)"),
+                    (String) ranges.get("Skate type"),
+                    (String) ranges.get("Blade material"),
+                    (Boolean) ranges.get("Insulated")              // Wrapper Boolean, not boolean
             );
         }
 
