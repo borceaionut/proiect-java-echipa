@@ -1,10 +1,7 @@
 package model;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
 
 
 public class EchipamentSportiv implements EquipmentInstructions {
@@ -15,9 +12,19 @@ public class EchipamentSportiv implements EquipmentInstructions {
     private int minimumUserAge;
 
     public final static String CLASS_NAME = "EchipamentSportiv";
-    public static List<String> FILTER_LIST = Arrays.asList("Price range", "Weight (kg)");
-    public static final List<String> FieldsToString = Arrays.asList("Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min.");
 
+    public static final FilterSpec PRICE = new FilterSpec("Price range", TypeOfFilter.DEFAULT);
+    public static final FilterSpec WEIGHT = new FilterSpec("Weight (kg)", TypeOfFilter.DEFAULT);
+
+    public static final List<FilterSpec> FILTERS = List.of(PRICE, WEIGHT);
+
+    public static final List<ColumnSpec<EchipamentSportiv>> COLUMNS = List.of(
+            new ColumnSpec<>("Nume (ID)", String.class, EchipamentSportiv::getName),
+            new ColumnSpec<>("Brand", String.class, EchipamentSportiv::getBrand),
+            new ColumnSpec<>("Preț", Double.class, EchipamentSportiv::getPrice),
+            new ColumnSpec<>("Greutate (kg)", Double.class, EchipamentSportiv::getWeightKg),
+            new ColumnSpec<>("Vârstă min.", Integer.class, EchipamentSportiv::getMinimumUserAge)
+    );
     // 1. No-argument constructor
     public EchipamentSportiv() {
         this.name = "Unknown Equipment";

@@ -1,6 +1,9 @@
 package ilusha;
 
+import model.ColumnSpec;
 import model.EchipamentSportiv;
+import model.FilterSpec;
+import model.TypeOfFilter;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -9,17 +12,26 @@ import java.util.List;
 public class PatineGheata extends EchipamentSportiv {
 
     public final static String CLASS_NAME = "PatineGheata";
-    public static final List<String> FILTER_LIST = Arrays.asList(
-            "Price range",
-            "Weight (kg)",
-            "Skate type",
-            "Blade material",
-            "Insulated"
+
+    public static final FilterSpec SKATE_TYPE = new FilterSpec("Skate type", TypeOfFilter.STRING);
+    public static final FilterSpec BLADE_MATERIAL = new FilterSpec("Blade material", TypeOfFilter.STRING);
+    public static final FilterSpec INSULATED = new FilterSpec("Insulated", TypeOfFilter.BOOL);
+
+    public static final List<FilterSpec> FILTERS = List.of(
+            PRICE, WEIGHT, SKATE_TYPE, BLADE_MATERIAL, INSULATED
     );
-    public static final String[] FieldsToString = {
-            "Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min.",
-            "Mărime (EU)", "Tip patine", "Material lamă", "Lungime lamă (cm)", "Izolate termic"
-    };
+
+    public static final List<ColumnSpec<PatineGheata>> COLUMNS = List.of(
+            new ColumnSpec<>("Nume (ID)", String.class, PatineGheata::getName),
+            new ColumnSpec<>("Brand", String.class, PatineGheata::getBrand),
+            new ColumnSpec<>("Preț", Double.class, PatineGheata::getPrice),
+            new ColumnSpec<>("Greutate (kg)", Double.class, PatineGheata::getWeightKg),
+            new ColumnSpec<>("Vârstă min.", Integer.class, PatineGheata::getMinimumUserAge),
+            new ColumnSpec<>("Tip patine", String.class, PatineGheata::getSkateType),
+            new ColumnSpec<>("Material lamă", String.class, PatineGheata::getBladeMaterial),
+            new ColumnSpec<>("Izolate termic", Boolean.class, PatineGheata::isInsulated)
+            // Add any remaining PatineGheata columns here
+    );
 
     private double bootSizeEu;
     private String skateType;
@@ -53,40 +65,20 @@ public class PatineGheata extends EchipamentSportiv {
         return bootSizeEu;
     }
 
-    public void setBootSizeEu(double bootSizeEu) {
-        this.bootSizeEu = bootSizeEu;
-    }
-
     public String getSkateType() {
         return skateType;
-    }
-
-    public void setSkateType(String skateType) {
-        this.skateType = skateType;
     }
 
     public String getBladeMaterial() {
         return bladeMaterial;
     }
 
-    public void setBladeMaterial(String bladeMaterial) {
-        this.bladeMaterial = bladeMaterial;
-    }
-
     public double getBladeLengthCm() {
         return bladeLengthCm;
     }
 
-    public void setBladeLengthCm(double bladeLengthCm) {
-        this.bladeLengthCm = bladeLengthCm;
-    }
-
     public boolean isInsulated() {
         return insulated;
-    }
-
-    public void setInsulated(boolean insulated) {
-        this.insulated = insulated;
     }
 
     @Override

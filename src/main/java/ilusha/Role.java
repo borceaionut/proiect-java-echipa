@@ -1,9 +1,11 @@
 package ilusha;
 
+import model.ColumnSpec;
 import model.EchipamentSportiv;
+import model.FilterSpec;
+import model.TypeOfFilter;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.List;
 
 public class Role extends EchipamentSportiv {
@@ -13,18 +15,27 @@ public class Role extends EchipamentSportiv {
     private double wheelDiameterMm;
     private String bearingRating;
     private boolean hasHeelBrake;
-
-    public static final List<String> FILTER_LIST = Arrays.asList(
-            "Price range",
-            "Weight (kg)",
-            "Boot size (EU)",
-            "Wheels per skate"
-    );
     public final static String CLASS_NAME = "Role";
-    public static final String[] FieldsToString = {
-            "Nume (ID)", "Brand", "Preț", "Greutate (kg)", "Vârstă min.",
-            "Mărime", "Nr. roți", "Diametru roți (mm)", "Rulmenți", "Frână călcâi"
-    };
+
+    public static final FilterSpec BOOT_SIZE = new FilterSpec("Boot size", TypeOfFilter.DEFAULT);
+    public static final FilterSpec WHEELS_PER_SKATE = new FilterSpec("Wheels per skate", TypeOfFilter.INTEGER);
+
+    public static final List<FilterSpec> FILTERS = List.of(
+            PRICE, WEIGHT, BOOT_SIZE, WHEELS_PER_SKATE
+    );
+
+    public static final List<ColumnSpec<Role>> COLUMNS = List.of(
+            new ColumnSpec<>("Nume (ID)", String.class, Role::getName),
+            new ColumnSpec<>("Brand", String.class, Role::getBrand),
+            new ColumnSpec<>("Preț", Double.class, Role::getPrice),
+            new ColumnSpec<>("Greutate (kg)", Double.class, Role::getWeightKg),
+            new ColumnSpec<>("Vârstă min.", Integer.class, Role::getMinimumUserAge),
+            new ColumnSpec<>("Mărime", Double.class, Role::getBootSize),
+            new ColumnSpec<>("Nr. roți", Integer.class, Role::getWheelsPerSkate),
+            new ColumnSpec<>("Diametru roți (mm)", Integer.class, Role::getWheelDiameterMm),
+            new ColumnSpec<>("Rulmenți", String.class, Role::getBearingRating),
+            new ColumnSpec<>("Frână călcâi", Boolean.class, Role::isHasHeelBrake)
+    );
 
 
     public Role() {
@@ -52,41 +63,17 @@ public class Role extends EchipamentSportiv {
     public double getBootSize() {
         return bootSize;
     }
-
-    public void setBootSize(double bootSize) {
-        this.bootSize = bootSize;
-    }
-
     public int getWheelsPerSkate() {
         return wheelsPerSkate;
     }
-
-    public void setWheelsPerSkate(int wheelsPerSkate) {
-        this.wheelsPerSkate = wheelsPerSkate;
-    }
-
     public double getWheelDiameterMm() {
         return wheelDiameterMm;
     }
-
-    public void setWheelDiameterMm(double wheelDiameterMm) {
-        this.wheelDiameterMm = wheelDiameterMm;
-    }
-
     public String getBearingRating() {
         return bearingRating;
     }
-
-    public void setBearingRating(String bearingRating) {
-        this.bearingRating = bearingRating;
-    }
-
     public boolean isHasHeelBrake() {
         return hasHeelBrake;
-    }
-
-    public void setHasHeelBrake(boolean hasHeelBrake) {
-        this.hasHeelBrake = hasHeelBrake;
     }
 
     @Override

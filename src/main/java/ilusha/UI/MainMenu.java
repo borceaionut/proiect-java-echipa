@@ -4,6 +4,7 @@ import ilusha.MyFilter;
 import ilusha.PatineGheata;
 import ilusha.Role;
 import model.EchipamentSportiv;
+import model.FilterSpec;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -20,9 +21,7 @@ public class MainMenu extends JFrame {
     private final ThreeDToggleButton iceSkatesBtn = new ThreeDToggleButton(PatineGheata.CLASS_NAME);
 
     // Filters available per selected equipment type
-    private final Map<String, List<String>> filtersByType = new LinkedHashMap<>();
-    private final Set<String> activeFilterNames = new LinkedHashSet<>();
-    private final List<FilterRow> activeFilterRows = new ArrayList<>();
+    private final Map<String, List<FilterSpec>> filtersByType = new LinkedHashMap<>();
 
     private final JPanel dynamicFiltersPanel = new JPanel();
     private final JButton addFilterBtn = new JButton("+");
@@ -30,6 +29,8 @@ public class MainMenu extends JFrame {
     private final List<EchipamentSportiv> echipamentSportivList;
     private final List<Role> roleList;
     private final List<PatineGheata> pGList;
+    // Equipment type -> (Filter label -> FilterRow)
+    private final Map<String, Map<FilterSpec, FilterRow>> rowsByType = new LinkedHashMap<>();
 
     public MainMenu(
             List<EchipamentSportiv> echipamentSportivList,
@@ -57,9 +58,17 @@ public class MainMenu extends JFrame {
     }
 
     private void initFilterDefinitions() {
-        filtersByType.put(EchipamentSportiv.CLASS_NAME, EchipamentSportiv.FILTER_LIST);
-        filtersByType.put(Role.CLASS_NAME, Role.FILTER_LIST);
-        filtersByType.put(PatineGheata.CLASS_NAME, PatineGheata.FILTER_LIST);
+        filtersByType.put(EchipamentSportiv.CLASS_NAME, EchipamentSportiv.FILTERS);
+        filtersByType.put(Role.CLASS_NAME, Role.FILTERS);
+        filtersByType.put(PatineGheata.CLASS_NAME, PatineGheata.FILTERS);
+
+        rowsByType.put(EchipamentSportiv.CLASS_NAME, new LinkedHashMap<>());
+        rowsByType.put(Role.CLASS_NAME, new LinkedHashMap<>());
+        rowsByType.put(PatineGheata.CLASS_NAME, new LinkedHashMap<>());
+    }
+
+    private Map<FilterSpec, FilterRow> currentRows() {
+        return rowsByType.get(getSelectedEquipmentType());
     }
 
     private JPanel buildHeader() {
@@ -172,26 +181,46 @@ public class MainMenu extends JFrame {
     }
 
     private void onEquipmentTypeChanged() {
-        // Clear existing filter rows because available fields depend on the selected type
-        activeFilterNames.clear();
-        activeFilterRows.clear();
+        rebuildFiltersPanel(); // Just swaps visible rows; keeps stored rows intact
+    }
+
+    private void rebuildFiltersPanel() {
         dynamicFiltersPanel.removeAll();
+        for (FilterRow row : currentRows().values()) {
+            dynamicFiltersPanel.add(row.panel);
+            dynamicFiltersPanel.add(Box.createVerticalStrut(8));
+        }
         dynamicFiltersPanel.revalidate();
         dynamicFiltersPanel.repaint();
     }
 
+    private void addFilterRow(FilterSpec spec) {
+        Map<FilterSpec, FilterRow> rows = currentRows();
+        if (rows.containsKey(spec)) return;
+
+        rows.put(spec, new FilterRow(spec, this));
+        rebuildFiltersPanel();
+    }
+
+    public void removeFilterRow(FilterRow row) {
+        currentRows().remove(row.spec);
+        rebuildFiltersPanel();
+    }
+
+    // Remove unused activeFilterNames and activeFilterRows fields, and update showAvailableFiltersPopup():
     private void showAvailableFiltersPopup() {
         String currentType = getSelectedEquipmentType();
-        List<String> available = filtersByType.getOrDefault(currentType, Collections.emptyList());
+        List<FilterSpec> available = filtersByType.getOrDefault(currentType, Collections.emptyList());
+        Map<FilterSpec, FilterRow> rows = currentRows();
 
         JPopupMenu popup = new JPopupMenu();
         boolean hasRemaining = false;
 
-        for (String filterName : available) {
-            if (!activeFilterNames.contains(filterName)) {
+        for (FilterSpec spec : available) {
+            if (!rows.containsKey(spec)) {
                 hasRemaining = true;
-                JMenuItem item = new JMenuItem(filterName);
-                item.addActionListener(e -> addFilterRow(filterName));
+                JMenuItem item = new JMenuItem(spec.label());
+                item.addActionListener(e -> addFilterRow(spec));
                 popup.add(item);
             }
         }
@@ -205,29 +234,20 @@ public class MainMenu extends JFrame {
         popup.show(addFilterBtn, 0, addFilterBtn.getHeight());
     }
 
-    private void addFilterRow(String filterName) {
-        if (activeFilterNames.contains(filterName)) return;
-
-        activeFilterNames.add(filterName);
-        FilterRow row = new FilterRow(filterName, this);
-        activeFilterRows.add(row);
-
-        dynamicFiltersPanel.add(row.panel);
-        dynamicFiltersPanel.add(Box.createVerticalStrut(8));
-        dynamicFiltersPanel.revalidate();
-        dynamicFiltersPanel.repaint();
-    }
-
-    public void removeFilterRow(FilterRow row) {
-        activeFilterNames.remove(row.name);
-        activeFilterRows.remove(row);
-        dynamicFiltersPanel.removeAll();
-        for (FilterRow r : activeFilterRows) {
-            dynamicFiltersPanel.add(r.panel);
-            dynamicFiltersPanel.add(Box.createVerticalStrut(8));
+    private Map<FilterSpec, Object> extractRowValues(Collection<FilterRow> rows) {
+        Map<FilterSpec, Object> values = new HashMap<>();
+        for (FilterRow row : rows) {
+            switch (row.spec.type()) {
+                case BOOL -> values.put(row.spec, row.boolFilterCheckBox.isSelected());
+                case STRING -> values.put(row.spec, row.stringField.getText());
+                case INTEGER -> {
+                    String text = row.integerField.getText().trim();
+                    values.put(row.spec, text.isEmpty() ? null : Integer.parseInt(text));
+                }
+                case DEFAULT -> values.put(row.spec, readRange(row));
+            }
         }
-        dynamicFiltersPanel.revalidate();
-        dynamicFiltersPanel.repaint();
+        return values;
     }
 
     private JPanel buildFooter() {
@@ -253,76 +273,84 @@ public class MainMenu extends JFrame {
     }
 
     private void executeSearch() {
-        // Доделать, что наделал ту гемини
-
-        List<EchipamentSportiv> resultESList = new ArrayList<>(echipamentSportivList);
-        List<Role> resultRoleList = new ArrayList<>(roleList);
-        List<PatineGheata> resultPGList = new ArrayList<>(pGList);
-
-        // Map each active row's field name -> Double[]{min, max}
-        Map<String, Object> ranges = new HashMap<>();
-
-        if (activeFilterRows.isEmpty()) {
+        boolean noFiltersAnywhere = rowsByType.values().stream().allMatch(Map::isEmpty);
+        if (noFiltersAnywhere) {
             JOptionPane.showMessageDialog(
                     this,
                     "No filters were applied — showing all items.",
                     "Search Query",
-                    JOptionPane.INFORMATION_MESSAGE
+                    JOptionPane.WARNING_MESSAGE
             );
-        } else {
-            try {
-                for (FilterRow row : activeFilterRows) {
-                    String fieldName = row.name;
-                    switch (row.typeOfFilter) {
-                        case BOOL -> ranges.put(fieldName, row.boolFilterCheckBox.isSelected());
-                        case STRING -> ranges.put(fieldName, row.stringField.getText());
-                        case INTEGER -> ranges.put(fieldName, Integer.parseInt(row.integerField.getText()));
-                        case DEFAULT -> {
-                            Double[] range = readRange(row);
-                            ranges.put(fieldName, range);
-                        }
-                    }
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Please enter valid numbers in all min/max fields.",
-                        "Invalid Filter Input",
-                        JOptionPane.ERROR_MESSAGE
+
+            List<EchipamentSportiv> allEs = new ArrayList<>(echipamentSportivList);
+            List<Role> allRole = new ArrayList<>(roleList);
+            List<PatineGheata> allPG = new ArrayList<>(pGList);
+
+            SwingUtilities.invokeLater(() -> {
+                ResultPane window = new ResultPane(allEs, allRole, allPG);
+                window.setVisible(true);
+            });
+            return;
+        }
+
+        List<EchipamentSportiv> resultESList = null;
+        List<Role> resultRoleList = null;
+        List<PatineGheata> resultPGList = null;
+
+        try {
+            Map<FilterSpec, FilterRow> esRows = rowsByType.get(EchipamentSportiv.CLASS_NAME);
+            if (!esRows.isEmpty()) {
+                Map<FilterSpec, Object> vals = extractRowValues(esRows.values());
+                resultESList = new ArrayList<>(echipamentSportivList);
+                MyFilter.filterEchipamentSportiv(
+                        resultESList,
+                        (Double[]) vals.get(EchipamentSportiv.PRICE),
+                        (Double[]) vals.get(EchipamentSportiv.WEIGHT)
                 );
-                return; // Stop before opening ResultPane
             }
+
+            Map<FilterSpec, FilterRow> roleRows = rowsByType.get(Role.CLASS_NAME);
+            if (!roleRows.isEmpty()) {
+                Map<FilterSpec, Object> vals = extractRowValues(roleRows.values());
+                resultRoleList = new ArrayList<>(roleList);
+                MyFilter.filterRole(
+                        resultRoleList,
+                        (Double[]) vals.get(EchipamentSportiv.PRICE),
+                        (Double[]) vals.get(EchipamentSportiv.WEIGHT),
+                        (Double[]) vals.get(Role.BOOT_SIZE),
+                        (Integer) vals.get(Role.WHEELS_PER_SKATE)
+                );
+            }
+
+            Map<FilterSpec, FilterRow> pgRows = rowsByType.get(PatineGheata.CLASS_NAME);
+            if (!pgRows.isEmpty()) {
+                Map<FilterSpec, Object> vals = extractRowValues(pgRows.values());
+                resultPGList = new ArrayList<>(pGList);
+                MyFilter.filterPatineGheata(
+                        resultPGList,
+                        (Double[]) vals.get(EchipamentSportiv.PRICE),
+                        (Double[]) vals.get(EchipamentSportiv.WEIGHT),
+                        (String) vals.get(PatineGheata.SKATE_TYPE),
+                        (String) vals.get(PatineGheata.BLADE_MATERIAL),
+                        (Boolean) vals.get(PatineGheata.INSULATED)
+                );
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter valid numbers in all numeric filter fields.",
+                    "Invalid Filter Input",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
         }
 
-
-        // Route ranges to the matching MyFilter method
-        switch (getSelectedEquipmentType()) {
-            case EchipamentSportiv.CLASS_NAME -> MyFilter.filterEchipamentSportiv(
-                    resultESList,
-                    (Double[]) ranges.get("Price"),
-                    (Double[]) ranges.get("Weight (kg)")
-            );
-            case Role.CLASS_NAME -> MyFilter.filterRole(
-                    resultRoleList,
-                    (Double[]) ranges.get("Price range"),
-                    (Double[]) ranges.get("Weight (kg)"),
-                    (Double[]) ranges.get(Role.FILTER_LIST.get(2)), // Boot size key from FILTER_LIST
-                    (Integer) ranges.get(Role.FILTER_LIST.get(3))   // Wrapper Integer, not int
-            );
-            case PatineGheata.CLASS_NAME -> MyFilter.filterPatineGheata(
-                    resultPGList,
-                    (Double[]) ranges.get("Price range"),
-                    (Double[]) ranges.get("Weight (kg)"),
-                    (String) ranges.get("Skate type"),
-                    (String) ranges.get("Blade material"),
-                    (Boolean) ranges.get("Insulated")              // Wrapper Boolean, not boolean
-            );
-        }
-
-        // Pass final references into ResultPane
+        List<EchipamentSportiv> finalEs = resultESList;
+        List<Role> finalRole = resultRoleList;
+        List<PatineGheata> finalPG = resultPGList;
 
         SwingUtilities.invokeLater(() -> {
-            ResultPane window = new ResultPane(resultESList, resultRoleList, resultPGList);
+            ResultPane window = new ResultPane(finalEs, finalRole, finalPG);
             window.setVisible(true);
         });
     }

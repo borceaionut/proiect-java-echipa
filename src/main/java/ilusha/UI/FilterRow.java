@@ -1,6 +1,8 @@
 package ilusha.UI;
 
 import ilusha.MyFilter;
+import model.FilterSpec;
+import model.TypeOfFilter;
 
 import javax.swing.*;
 import java.awt.*;
@@ -9,9 +11,8 @@ import java.net.URL;
 
 // Represents one dynamically added filter line: Label [ min ] – [ max ] x
 public class FilterRow {
-    final String name;
+    final FilterSpec spec;
     final JPanel panel;
-    final TypeOfFilter typeOfFilter;
 
     final JTextField minField = new JTextField(4);
     final JTextField maxField = new JTextField(4);
@@ -19,14 +20,14 @@ public class FilterRow {
     JCheckBox boolFilterCheckBox = new JCheckBox();
     final JTextField stringField = new JTextField(8);
 
-    FilterRow(String name, MainMenu mainMenu) {
-        this.name = name;
+    FilterRow(FilterSpec spec, MainMenu mainMenu) {
+        this.spec = spec;
         this.panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         this.panel.setOpaque(false);
         this.panel.setAlignmentX(Component.LEFT_ALIGNMENT);
         this.panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
 
-        JLabel label = new JLabel(name);
+        JLabel label = new JLabel(spec.label());
         label.setFont(new Font("SansSerif", Font.PLAIN, 13));
         label.setPreferredSize(new Dimension(155, 24));
 
@@ -57,20 +58,15 @@ public class FilterRow {
         removeBtn.addActionListener(e -> mainMenu.removeFilterRow(this));
 
         panel.add(label);
-        if (MyFilter.boolFiltersList.contains(name)) {
-            panel.add(boolFilterCheckBox);
-            typeOfFilter = TypeOfFilter.BOOL;
-        } else if (MyFilter.integerFiltersList.contains(name)) {
-            panel.add(integerField);
-            typeOfFilter = TypeOfFilter.INTEGER;
-        } else if (MyFilter.stringFiltersList.contains(name)) {
-            panel.add(stringField);
-            typeOfFilter = TypeOfFilter.STRING;
-        }else {
-            panel.add(minField);
-            panel.add(dash);
-            panel.add(maxField);
-            typeOfFilter = TypeOfFilter.DEFAULT;
+        switch (spec.type()) {
+            case BOOL -> panel.add(boolFilterCheckBox);
+            case INTEGER -> panel.add(integerField);
+            case STRING -> panel.add(stringField);
+            case DEFAULT -> {
+                panel.add(minField);
+                panel.add(dash);
+                panel.add(maxField);
+            }
         }
         panel.add(removeBtn);
     }

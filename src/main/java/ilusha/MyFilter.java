@@ -11,36 +11,17 @@ import java.util.Scanner;
 public class MyFilter {
 
     public static final Double[] DEFAULT_LIMIT_RANGE = {0.0, 999.99};
-    public static final List<String> boolFiltersList = Arrays.asList(PatineGheata.FILTER_LIST.get(2));
-    public static final List<String> integerFiltersList = Arrays.asList(Role.FILTER_LIST.get(3));
-    public static final List<String> stringFiltersList = Arrays.asList(Role.FILTER_LIST.get(2), Role.FILTER_LIST.get(3));
-
-    static Double[] readRange(Scanner sc) {
-        String input = sc.nextLine().trim();
-
-        if (input.isBlank()) {
-            return DEFAULT_LIMIT_RANGE;
-        }
-
-        String[] intervals = input.split("-");
-        if (intervals.length != 2 || intervals[0].isBlank() || intervals[1].isBlank()) {
-            System.out.println("Invalid range. Using default range.");
-            return DEFAULT_LIMIT_RANGE;
-        }
-
-        return new Double[]{Double.parseDouble(intervals[0].trim()), Double.parseDouble(intervals[1].trim())};
-    }
 
     public static Double[] readRange (FilterRow row) {
         String minText = row.getMinField().getText().trim();
         String maxText = row.getMaxField().getText().trim();
 
         if (minText.isEmpty() && maxText.isEmpty()) {
-            return null; // Let MyFilter skip this criterion
+            return null; // Skip this criterion
         }
 
-        double min = Double.parseDouble(minText);
-        double max = Double.parseDouble(maxText);
+        double min = minText.isEmpty() ? 0.0 : Double.parseDouble(minText);
+        double max = maxText.isEmpty() ? Double.POSITIVE_INFINITY : Double.parseDouble(maxText);
 
         if (min > max) {
             double temp = min;

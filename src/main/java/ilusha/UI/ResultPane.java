@@ -2,9 +2,6 @@ package ilusha.UI;
 
 import ilusha.PatineGheata;
 import ilusha.Role;
-import ilusha.UI.TableModels.EchipamentTableModel;
-import ilusha.UI.TableModels.PatineTableModel;
-import ilusha.UI.TableModels.RoleTableModel;
 import model.EchipamentSportiv;
 
 import javax.swing.*;
@@ -15,17 +12,12 @@ import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.net.URL;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
 public class ResultPane extends JFrame {
 
     public ResultPane(List<EchipamentSportiv> esList ,List<Role> roleList, List<PatineGheata> patineList) {
-        List<EchipamentSportiv> safeEchipament = esList != null ? esList : Collections.emptyList();
-        List<Role> safeRole = roleList != null ? roleList : List.of();
-        List<PatineGheata> safePatine = patineList != null ? patineList : List.of();
-
         setTitle("Rezultate Căutare");
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setSize(980, 540);
@@ -37,34 +29,37 @@ public class ResultPane extends JFrame {
         root.setBackground(new Color(248, 249, 251));
 
         // Header
-        JPanel headerPanel = getHeaderPanel(safeEchipament, safeRole, safePatine);
+        JPanel headerPanel = getHeaderPanel(esList, roleList, patineList);
         root.add(headerPanel, BorderLayout.NORTH);
 
         // Tabs
         JTabbedPane tabbedPane = new JTabbedPane();
         tabbedPane.setFont(new Font("Segoe UI", Font.BOLD, 13));
 
-        JPanel echipamentTab = createEquipmentTab(
-                EchipamentSportiv.CLASS_NAME,
-                safeEchipament,
-                new EchipamentTableModel(esList)
-        );
-
-        JPanel roleTab = createEquipmentTab(
-                "Role",
-                safeRole,
-                new RoleTableModel(safeRole)
-        );
-        JPanel patineTab = createEquipmentTab(
-                "PatineGheata",
-                safePatine,
-                new PatineTableModel(safePatine)
-        );
-
-        tabbedPane.addTab(EchipamentSportiv.CLASS_NAME + "(" + safeEchipament.size() + ")", echipamentTab);
-        tabbedPane.addTab("Role (" + safeRole.size() + ")", roleTab);
-        tabbedPane.addTab("Patine de gheață (" + safePatine.size() + ")", patineTab);
-
+        if (esList != null) {
+            JPanel echipamentTab = createEquipmentTab(
+                    EchipamentSportiv.CLASS_NAME,
+                    esList,
+                    new EquipmentTableModel<>(esList, EchipamentSportiv.COLUMNS)
+            );
+            tabbedPane.addTab(EchipamentSportiv.CLASS_NAME + "(" + esList.size() + ")", echipamentTab);
+        }
+        if (roleList != null) {
+            JPanel roleTab = createEquipmentTab(
+                    "Role",
+                    roleList,
+                    new EquipmentTableModel<>(roleList, Role.COLUMNS)
+            );
+            tabbedPane.addTab("Role (" + roleList.size() + ")", roleTab);
+        }
+        if (patineList != null) {
+            JPanel patineTab = createEquipmentTab(
+                    "PatineGheata",
+                    patineList,
+                    new EquipmentTableModel<>(patineList, PatineGheata.COLUMNS)
+            );
+            tabbedPane.addTab("Patine de gheață (" + patineList.size() + ")", patineTab);
+        }
 
         root.add(tabbedPane, BorderLayout.CENTER);
 
@@ -91,7 +86,7 @@ public class ResultPane extends JFrame {
         setContentPane(root);
     }
 
-    private JPanel getHeaderPanel(List<EchipamentSportiv> safeEchipament, List<Role> safeRole, List<PatineGheata> safePatine) {
+    private JPanel getHeaderPanel(List<EchipamentSportiv> esList, List<Role> roleList, List<PatineGheata> patineList) {
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setOpaque(false);
 
@@ -99,7 +94,9 @@ public class ResultPane extends JFrame {
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
         titleLabel.setForeground(new Color(30, 35, 45));
 
-        int totalCount = safeEchipament.size() + safeRole.size() + safePatine.size();
+        int totalCount = (esList != null ? esList.size() : 0)
+                + (roleList != null ? roleList.size() : 0)
+                + (patineList != null ? patineList.size() : 0);
         JLabel subtitleLabel = new JLabel("Total echipamente găsite: " + totalCount);
         subtitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         subtitleLabel.setForeground(new Color(100, 110, 125));
