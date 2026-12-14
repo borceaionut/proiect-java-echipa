@@ -1,6 +1,7 @@
 package model;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 
 public class EchipamentSportiv implements EquipmentInstructions {
@@ -10,6 +11,20 @@ public class EchipamentSportiv implements EquipmentInstructions {
     private double weightKg;
     private int minimumUserAge;
 
+    public final static String CLASS_NAME = "EchipamentSportiv";
+
+    public static final FilterSpec PRICE = new FilterSpec("Price range", TypeOfFilter.DEFAULT);
+    public static final FilterSpec WEIGHT = new FilterSpec("Weight (kg)", TypeOfFilter.DEFAULT);
+
+    public static final List<FilterSpec> FILTERS = List.of(PRICE, WEIGHT);
+
+    public static final List<ColumnSpec<EchipamentSportiv>> COLUMNS = List.of(
+            new ColumnSpec<>("Nume (ID)", String.class, EchipamentSportiv::getName),
+            new ColumnSpec<>("Brand", String.class, EchipamentSportiv::getBrand),
+            new ColumnSpec<>("Preț", Double.class, EchipamentSportiv::getPrice),
+            new ColumnSpec<>("Greutate (kg)", Double.class, EchipamentSportiv::getWeightKg),
+            new ColumnSpec<>("Vârstă min.", Integer.class, EchipamentSportiv::getMinimumUserAge)
+    );
     // 1. No-argument constructor
     public EchipamentSportiv() {
         this.name = "Unknown Equipment";
