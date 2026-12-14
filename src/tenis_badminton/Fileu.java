@@ -32,57 +32,63 @@ public class Fileu extends EchipamentSportiv {
             String meshMaterial,
             boolean includesPosts
     ) {
-            super(name, brand, price, weightKg, minimumUserAge);
-            this.sport = sport;
-            this.widthM = widthM;
-            this.heightM = heightM;
-            this.meshMaterial = meshMaterial;
-            this.includesPosts = includesPosts;
-        }
-
+        super(name, brand, price, weightKg, minimumUserAge);
+        this.sport = sport;
+        this.widthM = widthM;
+        this.heightM = heightM;
+        this.meshMaterial = meshMaterial;
+        this.includesPosts = includesPosts;
+    }
 
     public Fileu(Fileu other) {
-            super(other);
-            this.sport = other.sport;
-            this.widthM = other.widthM;
-            this.heightM = other.heightM;
-            this.meshMaterial = other.meshMaterial;
-            this.includesPosts = other.includesPosts;
-        }
-        public String getSport() {
-            return sport;
-        }
-        public void setSport(String sport) {
-            this.sport = sport;
-        }
+        super(other);
+        this.sport = other.sport;
+        this.widthM = other.widthM;
+        this.heightM = other.heightM;
+        this.meshMaterial = other.meshMaterial;
+        this.includesPosts = other.includesPosts;
+    }
 
-        public double getWidthM() {
-            return widthM;
-        }
-        public void setWidthM(double widthM) {
-            this.widthM = widthM;
-        }
+    public String getSport() {
+        return sport;
+    }
 
-        public double getHeightM() {
-            return heightM;
-        }
-        public void setHeightM(double heightM) {
-            this.heightM = heightM;
-        }
+    public void setSport(String sport) {
+        this.sport = sport;
+    }
 
-        public String getMeshMaterial() {
-            return meshMaterial;
-        }
-        public void setMeshMaterial(String meshMaterial) {
-            this.meshMaterial = meshMaterial;
-        }
+    public double getWidthM() {
+        return widthM;
+    }
 
-        public boolean isIncludesPosts() {
-            return includesPosts;
-        }
-        public void setIncludesPosts(boolean includesPosts) {
-            this.includesPosts = includesPosts;
-        }
+    public void setWidthM(double widthM) {
+        this.widthM = widthM;
+    }
+
+    public double getHeightM() {
+        return heightM;
+    }
+
+    public void setHeightM(double heightM) {
+        this.heightM = heightM;
+    }
+
+    public String getMeshMaterial() {
+        return meshMaterial;
+    }
+
+    public void setMeshMaterial(String meshMaterial) {
+        this.meshMaterial = meshMaterial;
+    }
+
+    public boolean isIncludesPosts() {
+        return includesPosts;
+    }
+
+    public void setIncludesPosts(boolean includesPosts) {
+        this.includesPosts = includesPosts;
+    }
+
     @Override
     public String getUsageInstructions() {
         return "Check the net and adjust it to the posts and the required height";
@@ -95,17 +101,11 @@ public class Fileu extends EchipamentSportiv {
 
     @Override
     public String toString() {
-        return "Fileu: " + super.toString()
-                + ", sport='" + sport + "'"
-                + ", widthM=" + widthM
-                + ", heightM=" + heightM
-                + ", meshMaterial='" + meshMaterial + "'"
-                + ", includesPosts=" + includesPosts
-                + "}";
+        return "Fileu [" + super.toString() +
+                ", Sport: " + sport +
+                ", Width: " + widthM + " m" +
+                ", Height: " + heightM + " m" +
+                ", Mesh Material: " + meshMaterial +
+                ", Includes Posts: " + (includesPosts ? "Yes" : "No") + "]";
     }
 }
-
-
-
-
-

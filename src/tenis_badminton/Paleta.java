@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 public class Paleta extends EchipamentSportiv {
     private String bladeMaterial;
     private String handleShake;
-    private double spongeThicknessMM;
+    private double spongeThicknessMm;
     private int playCount;
     private boolean competitionApproved;
 
@@ -14,7 +14,7 @@ public class Paleta extends EchipamentSportiv {
         super();
         this.bladeMaterial = "Unknown";
         this.handleShake = "Unknown";
-        this.spongeThicknessMM = 0.0;
+        this.spongeThicknessMm = 0.0;
         this.playCount = 0;
         this.competitionApproved = false;
     }
@@ -34,7 +34,7 @@ public class Paleta extends EchipamentSportiv {
         super(name, brand, price, weightKg, minimumUserAge);
         this.bladeMaterial = bladeMaterial;
         this.handleShake = handleShape;
-        this.spongeThicknessMM = spongeThicknessMm;
+        this.spongeThicknessMm = spongeThicknessMm;
         this.playCount = playCount;
         this.competitionApproved = competitionApproved;
     }
@@ -43,13 +43,13 @@ public class Paleta extends EchipamentSportiv {
         super(other);
         this.bladeMaterial = other.bladeMaterial;
         this.handleShake = other.handleShake;
-        this.spongeThicknessMM = other.spongeThicknessMM;
+        this.spongeThicknessMm = other.spongeThicknessMm;
         this.playCount = other.playCount;
         this.competitionApproved = other.competitionApproved;
     }
 
     public String getBladeMaterial() {
-        return "\n" + bladeMaterial;
+        return bladeMaterial;
     }
     public void setBladeMaterial(String bladeMaterial) {
         this.bladeMaterial = bladeMaterial;
@@ -62,11 +62,11 @@ public class Paleta extends EchipamentSportiv {
         this.handleShake = handleShake;
     }
 
-    public double getSpongeThicknessMM() {
-        return spongeThicknessMM;
+    public double getSpongeThicknessMm() {
+        return spongeThicknessMm;
     }
     public void setSpongeThicknessMM(double spongeThicknessMM) {
-        this.spongeThicknessMM = spongeThicknessMM;
+        this.spongeThicknessMm = spongeThicknessMM;
     }
 
     public int getPlayCount() {
@@ -89,7 +89,7 @@ public class Paleta extends EchipamentSportiv {
     }
     @Override
     public String getMaintenanceInstructions(){
-        return "Wipe the paddle and cleat it after use";
+        return "Wipe the paddle and clean it after use";
 
     }
 
@@ -99,7 +99,7 @@ public class Paleta extends EchipamentSportiv {
                 "parent=" + super.toString() +
                 "bladeMaterial='" + bladeMaterial + '\'' +
                 ", handleShake='" + handleShake + '\'' +
-                ", spongeThicknessMM=" + spongeThicknessMM +
+                ", spongeThicknessMM=" + spongeThicknessMm +
                 ", playCount=" + playCount +
                 ", competitionApproved=" + competitionApproved +
                 '}';
